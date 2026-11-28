@@ -5,7 +5,7 @@
 import { contrastRatio, getContrastTextColor } from "../utils/color.js";
 
 // Enterprise ainda não lançado: até lá só admin
-export const CUSTOM_LAYOUT_ROLES = ["admin", "enterprise"];
+export const CUSTOM_LAYOUT_ROLES = ["admin", "enterprise", "designer"];
 
 // mesmo limite do check de menus.custom_layout (tasks/layout-personalizado/layout-personalizado.sql)
 export const CUSTOM_LAYOUT_MAX_LENGTH = 200_000;

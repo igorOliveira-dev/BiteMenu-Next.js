@@ -4,7 +4,7 @@
 import { contrastRatio, getContrastTextColor } from "../utils/color.js";
 
 // mesmo padrão de LANDING_ROLES / CUSTOM_LAYOUT_ROLES: o Enterprise ainda não existe, então hoje é só admin
-export const LINKTREE_ROLES = ["admin", "enterprise"];
+export const LINKTREE_ROLES = ["admin", "enterprise", "designer"];
 
 export const MAX_LINKS = 30;
 export const MAX_LABEL = 60;

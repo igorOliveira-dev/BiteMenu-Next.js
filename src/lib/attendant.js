@@ -2,7 +2,7 @@
 // Sem imports de servidor: o cardápio (AiAttendant.jsx) e a rota /api/attendant usam este arquivo.
 
 // Enterprise ainda não lançado: até lá só admin tem o atendente
-export const ATTENDANT_ROLES = ["admin", "enterprise"];
+export const ATTENDANT_ROLES = ["admin", "enterprise", "designer"];
 
 // mesma regra do canShowPromoPrice dos 3 layouts (ClientMenu*.jsx)
 export const PROMO_ROLES = ["plus", "pro", "business", "enterprise", "admin", "designer"];

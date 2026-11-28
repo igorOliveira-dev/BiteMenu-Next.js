@@ -2,7 +2,7 @@
 // Sem imports de servidor: a aba do dashboard também usa este arquivo.
 
 // Exclusivo do Enterprise (plano ainda não lançado; ninguém tem esse role até lá)
-export const LANDING_ROLES = ["admin", "enterprise"];
+export const LANDING_ROLES = ["admin", "enterprise", "designer"];
 
 // mesmo limite do check da coluna menus.landing_html (tasks/landing-ia/landing-ia.sql)
 export const LANDING_MAX_LENGTH = 300_000;

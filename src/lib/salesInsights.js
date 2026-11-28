@@ -1,6 +1,6 @@
 // Insights com IA no Dashboard de vendas (tasks/insights-ia/insights-ia-plan.md).
 // summarizeSales é puro (sem imports): resume as vendas para o prompt. Self-check: node scripts/sales-insights-check.mjs
-export const INSIGHTS_ROLES = ["admin", "enterprise"];
+export const INSIGHTS_ROLES = ["admin", "enterprise", "designer"];
 export const INSIGHTS_MIN_SALES = 5;
 export const INSIGHTS_MAX_ROWS = 5000; // ponytail: amostra das mais recentes; agregar no SQL se precisar do período todo
 

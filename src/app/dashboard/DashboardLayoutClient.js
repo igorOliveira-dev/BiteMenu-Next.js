@@ -73,7 +73,7 @@ export default function DashboardLayoutClient({ children }) {
       } else {
         setShowPlanButton(false);
       }
-      if (["pro", "business", "enterprise"].includes(ownerPlan)) {
+      if (["pro", "business", "enterprise", "designer"].includes(ownerPlan)) {
         setShowDownloadButton(true);
       } else {
         setShowDownloadButton(false);
