@@ -72,7 +72,7 @@ export async function GET(req) {
 
     const { data: profile, error } = await supabaseAdmin
       .from("profiles")
-      .select("role, validapay_subscription_id")
+      .select("role, validapay_subscription_id, pending_upgrade")
       .eq("id", user.id)
       .single();
     if (error) throw error;
@@ -97,7 +97,17 @@ export async function GET(req) {
         ? { plan: scheduled.plan, effectiveAt: sub.nextCycleChargeDate }
         : null;
 
+    // Pix avulso da diferença de um upgrade ainda não pago (Pix Automático): o aviso do painel mostra o copia e cola
+    let upgradePix = null;
+    if (profile.pending_upgrade?.chargeId) {
+      const charge = await validapay(`/v1/charges/${profile.pending_upgrade.chargeId}/status`).catch(() => null);
+      if (["PENDING", "AWAITING_PAYMENT"].includes(charge?.status) && charge.emv) {
+        upgradePix = { plan: profile.pending_upgrade.plan, amount: charge.amount, emv: charge.emv, qrCode: charge.qrCode };
+      }
+    }
+
     return Response.json({
+      upgradePix,
       status: sub.status,
       interval: sub.interval,
       cycle: sub.interval === "YEARLY" ? "yearly" : "monthly",

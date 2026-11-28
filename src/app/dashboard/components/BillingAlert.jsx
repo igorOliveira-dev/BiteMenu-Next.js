@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaExclamationTriangle, FaBarcode } from "react-icons/fa";
+import { FaPix } from "react-icons/fa6";
 import useUser from "@/hooks/useUser";
 import { supabase } from "@/lib/supabaseClient";
 import { brDate } from "@/lib/brDate";
@@ -19,6 +20,9 @@ const formatBRL = (value) =>
 export default function BillingAlert({ setSelectedTab, className = "" }) {
   const { profile } = useUser();
   const [alert, setAlert] = useState(null);
+  const [upgradePix, setUpgradePix] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [cancelingBoleto, setCancelingBoleto] = useState(false);
   const confirm = useConfirm();
   const showAlert = useAlert();
@@ -39,13 +43,72 @@ export default function BillingAlert({ setSelectedTab, className = "" }) {
         }),
       )
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => !cancelled && setAlert(data?.alert ?? null))
+      .then((data) => {
+        if (cancelled) return;
+        setAlert(data?.alert ?? null);
+        setUpgradePix(data?.upgradePix ?? null);
+      })
       .catch(() => {});
 
     return () => {
       cancelled = true;
     };
   }, [profileId, subscriptionId]);
+
+  // Pix da diferença aberto: quando for pago, o plano novo já vale (recarrega com o profile atualizado)
+  useEffect(() => {
+    if (!upgradePix) return;
+    const id = setInterval(async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const res = await fetch("/api/validapay/change-plan", {
+          headers: { Authorization: `Bearer ${session?.access_token}` },
+        });
+        const { status } = await res.json();
+        if (status === "PAID") window.location.reload();
+      } catch {}
+    }, 5000);
+    return () => clearInterval(id);
+  }, [upgradePix]);
+
+  const copyPix = async () => {
+    try {
+      await navigator.clipboard.writeText(upgradePix.emv);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  if (upgradePix) {
+    return (
+      <div className={`${className} p-3 sm:p-4 rounded-2xl border border-st-wait/40 bg-st-wait/10 text-sm`}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="shrink-0 text-lg text-st-wait">
+            <FaPix />
+          </span>
+          <p className="flex-1 min-w-[200px]">
+            Falta pagar <strong>{formatBRL(upgradePix.amount)}</strong> da diferença para liberar o plano{" "}
+            <span className="capitalize font-semibold">{upgradePix.plan}</span>. Assim que o Pix for pago, o plano
+            muda na hora.
+          </p>
+          {upgradePix.qrCode && (
+            <button onClick={() => setShowQr((v) => !v)} className="shrink-0 underline cursor-pointer" type="button">
+              {showQr ? "Esconder QR code" : "Ver QR code"}
+            </button>
+          )}
+          <button onClick={copyPix} className="cta-button small shrink-0" type="button">
+            {copied ? "Código copiado!" : "Copiar Pix copia e cola"}
+          </button>
+        </div>
+        {showQr && (
+          <img src={upgradePix.qrCode} alt="QR Code PIX" className="mt-3 mx-auto w-52 h-52 rounded-xl bg-white p-2" />
+        )}
+      </div>
+    );
+  }
 
   if (!alert) return null;
 
