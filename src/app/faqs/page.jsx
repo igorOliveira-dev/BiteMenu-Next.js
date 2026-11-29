@@ -54,7 +54,7 @@ const faqJsonLd = {
   })),
 };
 
-const page = () => {
+const Page = () => {
   const [openFaq, setOpenFaq] = useState(null);
 
   return (
@@ -103,4 +103,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

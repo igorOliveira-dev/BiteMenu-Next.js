@@ -13,22 +13,6 @@ type InstallStatus = "checking" | "ready" | "installing" | "installed" | "unsupp
  * dentro da janela do app que o Chrome cria na instalação.
  */
 export default function DownloadPage() {
-  // Checagem síncrona IMEDIATA (executa antes do React montar efeitos)
-  if (typeof window !== "undefined") {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      // @ts-ignore: legacy iOS check
-      window.navigator.standalone === true;
-
-    // Se já estiver rodando como app standalone, redireciona imediatamente
-    // para o dashboard e não renderiza nada desta página.
-    if (isStandalone) {
-      // Use replace para não poluir o histórico
-      window.location.replace("/dashboard");
-      return null;
-    }
-  }
-
   // --- resto do componente (executado só quando NÃO estamos em standalone) ---
   const [status, setStatus] = useState<InstallStatus>("checking");
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -55,6 +39,22 @@ export default function DownloadPage() {
       clearTimeout(timeout);
     };
   }, []);
+
+  // Checagem síncrona IMEDIATA (executa antes do React montar efeitos)
+  if (typeof window !== "undefined") {
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      // @ts-ignore: legacy iOS check
+      window.navigator.standalone === true;
+
+    // Se já estiver rodando como app standalone, redireciona imediatamente
+    // para o dashboard e não renderiza nada desta página.
+    if (isStandalone) {
+      // Use replace para não poluir o histórico
+      window.location.replace("/dashboard");
+      return null;
+    }
+  }
 
   const install = async () => {
     if (!deferredPrompt) return;

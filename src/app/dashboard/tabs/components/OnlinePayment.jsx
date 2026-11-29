@@ -409,7 +409,6 @@ export default function OnlinePayment({ role }) {
   // carrega para todos os planos: quem mudou de plano e já tem subconta continua vendo o saldo e sacando
   useEffect(() => {
     if (role) load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
   const run = async (fn, success) => {
