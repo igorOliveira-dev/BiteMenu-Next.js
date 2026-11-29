@@ -35,23 +35,36 @@ async function nominatim(params, neighborhood) {
   return hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
 }
 
+// CEP → coordenadas (AwesomeAPI: grátis, sem chave, cobre CEPs que o OSM não conhece)
+async function cepCoords(cep) {
+  const res = await fetch(`https://cep.awesomeapi.com.br/json/${cep.replace(/\D/g, "")}`);
+  if (!res.ok) return null;
+  const d = await res.json();
+  const lat = Number(d.lat), lng = Number(d.lng);
+  return lat && lng ? { lat, lng } : null;
+}
+
 // endereço no formato do AddressFields → { lat, lng } ou null
+// tenta do mais preciso ao mais aproximado: rua → CEP → bairro (ruas novas não estão no mapa)
 export async function geocodeAddress(a) {
   const t = (s) => (s || "").trim();
-  try {
-    const number = t(a?.number).toUpperCase() === "S/N" ? "" : t(a?.number);
-    if (t(a?.street) && t(a?.city)) {
-      const hit = await nominatim({
-        street: `${number} ${t(a.street)}`.trim(),
-        city: t(a.city),
-        state: t(a.state),
-      }, a.neighborhood);
+  const number = t(a?.number).toUpperCase() === "S/N" ? "" : t(a?.number);
+  const cep = t(a?.cep).length === 9 ? t(a.cep) : "";
+  const attempts = [
+    t(a?.street) && t(a?.city) &&
+      (() => nominatim({ street: `${number} ${t(a.street)}`.trim(), city: t(a.city), state: t(a.state) }, a.neighborhood)),
+    cep && (() => cepCoords(cep)),
+    cep && (() => nominatim({ postalcode: cep })),
+    t(a?.neighborhood) && t(a?.city) &&
+      (() => nominatim({ q: `${t(a.neighborhood)}, ${t(a.city)}, ${t(a.state)}` })),
+  ].filter(Boolean);
+  for (const attempt of attempts) {
+    try {
+      const hit = await attempt();
       if (hit) return hit;
+    } catch (e) {
+      console.warn("geocodeAddress error:", e); // falha numa fonte não impede as próximas
     }
-    // rua não achada: centro do CEP é uma boa aproximação
-    if (t(a?.cep).length === 9) return await nominatim({ postalcode: t(a.cep) });
-  } catch (e) {
-    console.warn("geocodeAddress error:", e);
   }
   return null;
 }
