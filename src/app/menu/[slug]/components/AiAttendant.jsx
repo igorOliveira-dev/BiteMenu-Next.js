@@ -40,6 +40,7 @@ export default function AiAttendant({ menu, ownerRole, canShowPromoPrice, storeO
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [vp, setVp] = useState(null); // área visível (sem o teclado do celular)
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -48,6 +49,19 @@ export default function AiAttendant({ menu, ownerRole, canShowPromoPrice, storeO
     if (open) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, loading, open]);
   useModalBackHandler(open, () => setOpen(false));
+  // 100dvh não desconta o teclado (iOS e Chrome atual): o painel segue o visualViewport para o input ficar logo acima dele
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const update = () => setVp({ top: vv.offsetTop, height: vv.height });
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [open]);
 
   const items = useMemo(() => visibleItems(menu), [menu]);
   const categories = useMemo(() => [...new Set(items.map((it) => it.category))], [items]);
@@ -179,10 +193,13 @@ export default function AiAttendant({ menu, ownerRole, canShowPromoPrice, storeO
   const bubbleUser = { backgroundColor: accent, color: onAccent };
 
   const panel = (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Atendente virtual">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
+      style={vp ? { top: vp.top, height: vp.height, bottom: "auto" } : undefined}
+      role="dialog" aria-modal="true" aria-label="Atendente virtual">
       <div className="absolute inset-0 bg-black/45" onClick={() => setOpen(false)} />
       <div
-        className="relative w-full max-w-[440px] sm:max-w-[600px] h-[min(700px,calc(100dvh-24px))] sm:h-[min(820px,calc(100dvh-48px))] rounded-3xl flex flex-col overflow-hidden shadow-2xl"
+        className="relative w-full max-w-[440px] sm:max-w-[600px] h-[min(700px,100%)] sm:h-[min(820px,100%)] rounded-3xl flex flex-col overflow-hidden shadow-2xl"
         style={{ backgroundColor: bgColor, color: foreground, animation: "fadeSlideIn .22s ease-out" }}
       >
         {/* Cabeçalho */}
