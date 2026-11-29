@@ -888,7 +888,7 @@ const Sales = ({ setSelectedTab }) => {
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedSale.costumer_name || ""}
                       onChange={(e) =>
                         setSelectedSale({
@@ -904,7 +904,7 @@ const Sales = ({ setSelectedTab }) => {
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedSale.costumer_phone || ""}
                       onChange={(e) =>
                         setSelectedSale({
@@ -931,7 +931,7 @@ const Sales = ({ setSelectedTab }) => {
                     </label>
                     <Select
                       aria-label="Serviço"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedSale.service || ""}
                       onChange={(v) => setSelectedSale({ ...selectedSale, service: v })}
                       options={[
@@ -948,7 +948,7 @@ const Sales = ({ setSelectedTab }) => {
                     </label>
                     <Select
                       aria-label="Método de pagamento"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedSale.payment_method || ""}
                       onChange={(v) => setSelectedSale({ ...selectedSale, payment_method: v })}
                       options={[

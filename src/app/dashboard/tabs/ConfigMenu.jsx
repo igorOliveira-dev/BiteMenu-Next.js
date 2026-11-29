@@ -286,7 +286,7 @@ function ScheduleLeadInput({ minutes, onChange }) {
     <div className="space-y-1.5">
       <div className="flex max-w-xs gap-2">
         <TextInput type="number" min="0" step="1" inputMode="numeric" value={amount} placeholder="0" onChange={(e) => update(e.target.value, unit)} className="w-24" />
-        <Select value={unit} onChange={(u) => update(amount, u)} options={LEAD_UNITS} className="flex-1" aria-label="Unidade da antecedência" />
+        <Select value={unit} onChange={(u) => update(amount, u)} options={LEAD_UNITS} className={cx(INPUT_CLASS, "flex-1")} aria-label="Unidade da antecedência" />
       </div>
       <p className="text-xs opacity-60">
         {total ? `Se o cliente pedir agora, o primeiro horário disponível é ${sameDay ? "hoje às " : ""}${when}.` : "Sem antecedência: o cliente pode agendar para qualquer horário a partir de agora."}

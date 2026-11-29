@@ -7,6 +7,8 @@ import GenericModal from "@/components/GenericModal";
 import { formatCurrency } from "@/lib/formatCurrency";
 import Select from "@/components/Select";
 import { addonName } from "@/lib/stock";
+import { useAlert } from "@/providers/AlertProvider";
+import { buildEscPos, parseEscPos, hasBluetoothPrinter, hasWebBluetooth, printBluetooth, printRawBT } from "./escpos";
 
 export const paymentLabels = {
   pix: "Pix",
@@ -135,6 +137,13 @@ const PRINT_STYLE_KEY = "bitemenu-print-style";
 const PAPER_SIZE_KEY = "bitemenu-print-paper";
 const paperSizes = ["paper-80mm", "paper-58mm", "paper-a4"];
 const PRINT_ORDER_KEY = "bitemenu-print-order";
+// como imprimir: janela do navegador, Bluetooth direto ou app RawBT
+const PRINT_METHOD_KEY = "bitemenu-print-method";
+const printMethods = {
+  browser: { label: "Navegador (padrão)", desc: "Abre a janela de impressão do navegador. Funciona com impressoras USB, de rede ou já instaladas no aparelho." },
+  bluetooth: { label: "Impressora Bluetooth", desc: "Envia direto para mini impressoras térmicas Bluetooth, sem a janela do navegador. Funciona no Chrome (Android ou computador); no iPhone não." },
+  rawbt: { label: "App RawBT (Android)", desc: "Para impressoras Bluetooth que não conectam pelo navegador. Instale o app RawBT, pareie a impressora nele e imprima por aqui." },
+};
 // impressão automática de pedidos novos: opção por aparelho (só o PC da impressora)
 export const AUTO_PRINT_KEY = "bitemenu-auto-print-orders";
 export const PRINT_PLAN_ROLES = ["pro", "business", "enterprise", "admin", "designer"];
@@ -219,6 +228,11 @@ export default function PrintDocumentButton({
   const [printOrder, setPrintOrder] = useState(() =>
     autoPrint && canCustomizeOrder ? loadPrintOrder() : defaultPrintOrder,
   );
+  const [printMethod, setPrintMethod] = useState(() => {
+    const m = saved(PRINT_METHOD_KEY);
+    return printMethods[m] ? m : "browser";
+  });
+  const customAlert = useAlert();
   const printRef = useRef(null);
 
   useEffect(() => {
@@ -228,6 +242,8 @@ export default function PrintDocumentButton({
       );
       const savedPaper = window.localStorage.getItem(PAPER_SIZE_KEY);
       if (paperSizes.includes(savedPaper)) setPaperSize(savedPaper);
+      const savedMethod = window.localStorage.getItem(PRINT_METHOD_KEY);
+      if (printMethods[savedMethod]) setPrintMethod(savedMethod);
     } catch {}
   }, []);
 
@@ -244,8 +260,23 @@ export default function PrintDocumentButton({
     onPrintError: onAutoPrinted,
   });
 
+  const escPosText = (mode) =>
+    buildEscPos(document, {
+      mode,
+      cols: paperSize === "paper-58mm" ? 32 : 48,
+      currency,
+      menuName,
+      receiptTitle,
+      order: printOrder,
+    });
+
   useEffect(() => {
-    if (autoPrint) handlePrint();
+    if (!autoPrint) return;
+    // Bluetooth só imprime sozinho se a impressora já foi conectada num clique
+    // nesta sessão; senão cai na janela do navegador como antes
+    if (printMethod === "bluetooth" && hasBluetoothPrinter())
+      printBluetooth(escPosText("full")).then(onAutoPrinted, () => handlePrint());
+    else handlePrint();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -278,6 +309,23 @@ export default function PrintDocumentButton({
           {sections[id]}
         </Fragment>
       ));
+
+  const handleConfirmPrint = async () => {
+    if (!canPrint) return onDenied?.();
+    if (printMethod === "browser") {
+      handlePrint();
+      return setModalOpen(false);
+    }
+    try {
+      if (printMethod === "rawbt") printRawBT(escPosText(printMode));
+      else await printBluetooth(escPosText(printMode));
+      setModalOpen(false);
+    } catch (err) {
+      // NotFoundError = fechou a lista de aparelhos sem escolher
+      if (err?.name !== "NotFoundError")
+        customAlert(err?.message || "Não foi possível imprimir pelo Bluetooth.", "error");
+    }
+  };
 
   const handleToggleClassicStyle = (value) => {
     setClassicStyle(value);
@@ -314,7 +362,7 @@ export default function PrintDocumentButton({
         <GenericModal
           title="Imprimir"
           onClose={() => setModalOpen(false)}
-          size="sm"
+          size="md"
         >
           <div className="space-y-4">
             <div>
@@ -325,7 +373,7 @@ export default function PrintDocumentButton({
                 aria-label="Tipo da impressão"
                 value={printMode}
                 onChange={setPrintMode}
-                className="input w-full rounded-xl bg-translucid p-2"
+                className="w-full rounded-xl border border-translucid bg-translucid p-3"
                 options={["full", "kitchen", "counter"].map((m) => ({ value: m, label: modeDescriptions[m].label }))}
               />
             </div>
@@ -350,7 +398,7 @@ export default function PrintDocumentButton({
                     window.localStorage.setItem(PAPER_SIZE_KEY, v);
                   } catch {}
                 }}
-                className="input w-full rounded-xl bg-translucid p-2"
+                className="w-full rounded-xl border border-translucid bg-translucid p-3"
                 options={[
                   { value: "paper-80mm", label: "Bobina 80mm" },
                   { value: "paper-58mm", label: "Bobina 58mm" },
@@ -359,6 +407,49 @@ export default function PrintDocumentButton({
               />
             </div>
 
+            <div>
+              <label className="mb-2 block text-sm font-medium">
+                Impressora
+              </label>
+              <Select
+                aria-label="Impressora"
+                value={printMethod}
+                onChange={(v) => {
+                  setPrintMethod(v);
+                  try {
+                    window.localStorage.setItem(PRINT_METHOD_KEY, v);
+                  } catch {}
+                }}
+                className="w-full rounded-xl border border-translucid bg-translucid p-3"
+                options={Object.entries(printMethods).map(([value, m]) => ({ value, label: m.label }))}
+              />
+              <p className="mt-2 text-xs color-gray">
+                {printMethods[printMethod].desc}
+                {printMethod === "bluetooth" && !hasWebBluetooth() && " Este navegador não tem Bluetooth."}
+              </p>
+            </div>
+
+            {printMethod !== "browser" && (
+              <details className="rounded-xl border border-translucid bg-translucid p-3 text-sm">
+                <summary className="cursor-pointer font-medium">Prévia do cupom</summary>
+                <div
+                  className="mx-auto mt-3 overflow-x-auto bg-white p-3 font-mono text-[11px] leading-tight text-black shadow"
+                  style={{ width: `calc(${paperSize === "paper-58mm" ? 32 : 48}ch + 1.5rem)` }}
+                >
+                  {parseEscPos(escPosText(printMode)).map((line, i) => (
+                    <div key={i} className="min-h-[1.25em] whitespace-pre-wrap break-all" style={{ textAlign: line.align }}>
+                      {line.parts.map((p, j) => (
+                        <span key={j} style={{ fontWeight: p.bold ? 700 : 400, fontSize: p.big ? "2em" : undefined }}>
+                          {p.text}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+
+            {printMethod === "browser" && (
             <div>
               <label className="flex items-center gap-2">
                 <span className="switch">
@@ -375,18 +466,12 @@ export default function PrintDocumentButton({
                 <span className="text-sm">Impressão com cabeçalho</span>
               </label>
             </div>
+            )}
 
             <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
-                onClick={() => {
-                  if (canPrint) {
-                    handlePrint();
-                    setModalOpen(false);
-                  } else {
-                    onDenied?.();
-                  }
-                }}
+                onClick={handleConfirmPrint}
                 className="w-full cursor-pointer rounded-full bg-verde py-2 text-white transition hover:opacity-90"
               >
                 Imprimir

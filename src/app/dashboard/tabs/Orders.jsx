@@ -1519,7 +1519,7 @@ const Orders = ({
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedOrder.costumer_name || ""}
                       onChange={(e) =>
                         setSelectedOrder({
@@ -1536,7 +1536,7 @@ const Orders = ({
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedOrder.costumer_phone || ""}
                       onChange={(e) =>
                         setSelectedOrder({
@@ -1555,7 +1555,7 @@ const Orders = ({
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       placeholder="Informe o bairro"
                       value={selectedOrder.neighborhood || ""}
                       onChange={(e) =>
@@ -1575,7 +1575,7 @@ const Orders = ({
                     </label>
                     <input
                       type="text"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       placeholder="Informe o endereço"
                       value={selectedOrder.address || ""}
                       onChange={(e) =>
@@ -1613,7 +1613,7 @@ const Orders = ({
                     </label>
                     <Select
                       aria-label="Serviço"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedOrder.service || ""}
                       onChange={(v) => setSelectedOrder({ ...selectedOrder, service: v })}
                       options={[
@@ -1642,7 +1642,7 @@ const Orders = ({
                     </label>
                     <Select
                       aria-label="Método de pagamento"
-                      className="input w-full rounded-xl bg-translucid p-3"
+                      className="w-full rounded-xl border border-translucid bg-translucid p-3"
                       value={selectedOrder.payment_method || ""}
                       onChange={(v) => setSelectedOrder({ ...selectedOrder, payment_method: v })}
                       options={[
