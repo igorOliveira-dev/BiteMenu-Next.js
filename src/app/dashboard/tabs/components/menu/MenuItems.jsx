@@ -2703,17 +2703,26 @@ export default function MenuItems({
 
       if (allItemIds.length === 0) return;
 
+      // compara nomes como o hasMatchElsewhere (trim + minúsculas); ilike não
+      // ignorava espaço no fim do nome salvo no banco ("Refri grátis ")
+      const gN = groupName.trim().toLowerCase();
+      const cN = choiceName.trim().toLowerCase();
+
       // encontra os grupos com esse nome (em qualquer item, exceto tmp)
       const { data: groups, error: gErr } = await supabase
         .from("option_groups")
-        .select("id, item_id")
-        .in("item_id", allItemIds)
-        .ilike("name", groupName.trim());
+        .select("id, name, option_choices ( id, name )")
+        .in("item_id", allItemIds);
 
       if (gErr) throw gErr;
 
-      const groupIds = (groups || []).map((g) => g.id);
-      if (groupIds.length === 0) {
+      const choiceIds = (groups || [])
+        .filter((g) => (g.name || "").trim().toLowerCase() === gN)
+        .flatMap((g) => g.option_choices || [])
+        .filter((c) => (c.name || "").trim().toLowerCase() === cN)
+        .map((c) => c.id);
+
+      if (choiceIds.length === 0) {
         alert?.("Nenhum outro grupo com esse nome foi encontrado.", "error");
         return;
       }
@@ -2721,16 +2730,13 @@ export default function MenuItems({
       const { error } = await supabase
         .from("option_choices")
         .update({ hidden })
-        .in("group_id", groupIds)
-        .ilike("name", choiceName.trim());
+        .in("id", choiceIds);
 
       if (error) throw error;
 
       // --- atualiza localmente as choices do item atual que batem no nome ---
       // (sem isso, a opacidade só refletiria após reload, já que o banco
       // muda o item aberto também mas o modalPayload não é resincronizado)
-      const gN = groupName.trim().toLowerCase();
-      const cN = choiceName.trim().toLowerCase();
 
       setModalPayload((p) => {
         const groups = (p.data.option_groups || []).map((g) => {
