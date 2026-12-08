@@ -6,6 +6,7 @@ import { applyStock, hideHiddenGroups, STOCK_ROLES } from "@/lib/stock";
 import { isLoyaltyOn, LOYALTY_ROLES } from "@/lib/loyalty";
 import { ONLINE_PAYMENT_ROLES } from "@/lib/validapay";
 import { costMicroUsd, reserveBudget, settleBudget } from "@/lib/aiBudget";
+import { upcomingSpecials } from "@/utils/storeHours";
 import {
   ATTENDANT_INFO_MAX,
   ATTENDANT_ROLES,
@@ -210,6 +211,10 @@ function storeInfoText(menu, ownerRole, { zones, radius, combos }) {
   if (menu.hours) {
     const hours = Object.entries(DAYS).map(([k, d]) => `${d} ${menu.hours[k] ? String(menu.hours[k]).replaceAll(",", " e ") : "fechado"}`);
     out.push(`Horário (fuso ${menu.timezone || "America/Sao_Paulo"}): ${hours.join(" · ")}`);
+    const specials = upcomingSpecials(menu.hours, menu.timezone, 30).map(
+      (x) => `${x.date} ${x.hours ? String(x.hours).replaceAll(",", " e ") : "fechado"}${x.message ? ` (${x.message})` : ""}`,
+    );
+    if (specials.length) out.push(`Horários especiais (substituem o do dia da semana): ${specials.join(" · ")}`);
   }
 
   if (plus && combos.length) {

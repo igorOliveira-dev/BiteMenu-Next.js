@@ -37,7 +37,7 @@ import DiscoverOpenSelect from "./components/menu/DiscoverOpenSelect";
 import OnlinePayment from "./components/OnlinePayment";
 import AddressFields, { formatAddress, mapsUrl } from "@/components/AddressFields";
 import { currentPosition, geocodeAddress } from "@/lib/deliveryRadius";
-import { shiftTime, splitRanges } from "@/utils/storeHours";
+import { nowInZone, shiftTime, splitRanges } from "@/utils/storeHours";
 
 const DEFAULT_HOURS = {
   mon: "09:00-18:00",
@@ -1130,6 +1130,16 @@ const ConfigMenu = (props) => {
     );
   };
 
+  // horários especiais: hours.special = [{ date, hours: "HH:MM-HH:MM" | null, message }]
+  const specials = Array.isArray(hours?.special) ? hours.special : [];
+  const todayInStore = nowInZone(timezone).date;
+  const setSpecials = (fn) => safeSetHours((prev) => ({ ...prev, special: fn(Array.isArray(prev?.special) ? prev.special : []) }));
+  const updateSpecial = (index, patch) => setSpecials((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  const addSpecial = () =>
+    // datas que já passaram saem da lista ao adicionar uma nova
+    setSpecials((list) => [...list.filter((s) => s.date >= todayInStore), { date: "", hours: "09:00-18:00", message: "" }]);
+  const removeSpecial = (index) => setSpecials((list) => list.filter((_, i) => i !== index));
+
   if (loading) return <Loading />;
 
   // ---- Resumo de cada seção (mostra o estado atual, sem texto decorativo) ----
@@ -1160,9 +1170,10 @@ const ConfigMenu = (props) => {
 
   const horariosSummary = (() => {
     const closedDays = dayOrder.filter((d) => hours?.[d] === null).length;
-    if (closedDays === 0) return "Aberto todos os dias";
-    if (closedDays === 7) return "Fechado todos os dias";
-    return `Fechado em ${closedDays} dia${closedDays === 1 ? "" : "s"}`;
+    const base =
+      closedDays === 0 ? "Aberto todos os dias" : closedDays === 7 ? "Fechado todos os dias" : `Fechado em ${closedDays} dia${closedDays === 1 ? "" : "s"}`;
+    const upcoming = specials.filter((s) => s.date >= todayInStore).length;
+    return upcoming ? `${base} · ${upcoming} data${upcoming === 1 ? "" : "s"} especia${upcoming === 1 ? "l" : "is"}` : base;
   })();
 
   const colorFields = [
@@ -1799,7 +1810,7 @@ const ConfigMenu = (props) => {
             onClick={() => {
               safeSetHours((prev) => {
                 const next = { ...prev };
-                Object.keys(next).forEach((day) => {
+                dayOrder.forEach((day) => {
                   next[day] = "00:00-23:59";
                 });
                 return next;
@@ -1808,6 +1819,103 @@ const ConfigMenu = (props) => {
           >
             Abrir 24h todos os dias
           </GhostButton>
+
+          <div className="mt-6 border-t border-[var(--translucid)] pt-4">
+            <p className="text-sm font-semibold">Horários especiais</p>
+            <p className="mb-3 text-xs opacity-60">
+              Feriados e datas comemorativas: o horário da data substitui o do dia da semana. O aviso aparece no
+              cardápio até 6 dias antes.
+            </p>
+            {menu?.manual_control && (
+              <p className="mb-3 rounded-xl border border-bite/30 bg-bite/10 p-3 text-xs">
+                O controle manual da loja está ligado: enquanto ele estiver ativo, a loja abre e fecha só pelo botão,
+                e os horários (inclusive os especiais) não valem. Desligue no botão de status da loja, na aba Cardápio (Abertura da loja).
+              </p>
+            )}
+            <div className="space-y-2">
+              {specials.map((s, index) => {
+                const isClosed = s.hours === null;
+                const [openTime, closeTime] = isClosed ? ["", ""] : splitRanges(s.hours)[0] || ["09:00", "18:00"];
+                const setTime = (field, value) => {
+                  if (!value) return;
+                  const o = field === "open" ? value : openTime;
+                  const c = field === "close" ? value : closeTime;
+                  if (o === c) return customAlert("A abertura e o fechamento não podem ser no mesmo horário.", "error");
+                  updateSpecial(index, { hours: `${o}-${c}` });
+                };
+                const past = s.date && s.date < todayInStore;
+                return (
+                  <div
+                    key={index}
+                    className={cx("space-y-2 rounded-xl border border-[var(--translucid)] p-3", past && "opacity-50")}
+                  >
+                    <div className="grid grid-cols-[1fr_auto_44px] items-center gap-2">
+                      <input
+                        type="date"
+                        value={s.date || ""}
+                        min={todayInStore}
+                        onChange={(e) => updateSpecial(index, { date: e.target.value })}
+                        className={INPUT_CLASS}
+                        aria-label="Data"
+                      />
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs opacity-70">
+                        <span className="switch">
+                          <input
+                            type="checkbox"
+                            className="hidden"
+                            checked={isClosed}
+                            onChange={(e) => updateSpecial(index, { hours: e.target.checked ? null : "09:00-18:00" })}
+                          />
+                          <span className="slider"></span>
+                        </span>
+                        Fechado
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => removeSpecial(index)}
+                        aria-label="Remover data especial"
+                        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-translucid color-gray transition hover:text-brand-red hover:border-bite/30 hover:bg-bite/10"
+                      >
+                        <FaTrash className="text-xs" />
+                      </button>
+                    </div>
+                    {!isClosed && (
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                        <input
+                          type="time"
+                          value={openTime}
+                          onChange={(e) => setTime("open", e.target.value)}
+                          className={INPUT_CLASS}
+                          aria-label="Abre às"
+                        />
+                        <span className="text-xs opacity-60">até</span>
+                        <input
+                          type="time"
+                          value={closeTime}
+                          onChange={(e) => setTime("close", e.target.value)}
+                          className={INPUT_CLASS}
+                          aria-label="Fecha às"
+                        />
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={s.message || ""}
+                      maxLength={140}
+                      onChange={(e) => updateSpecial(index, { message: e.target.value })}
+                      placeholder="Mensagem para o cliente (ex.: Feliz Natal! Abrimos só no almoço.)"
+                      className={INPUT_CLASS}
+                    />
+                    {past && <p className="text-xs">Esta data já passou.</p>}
+                    {!s.date && <p className="text-xs text-brand-red">Escolha a data.</p>}
+                  </div>
+                );
+              })}
+            </div>
+            <GhostButton className="mt-3" onClick={addSpecial}>
+              <FaPlus className="text-xs" /> Adicionar data especial
+            </GhostButton>
+          </div>
         </SectionCard>
       </div>
 

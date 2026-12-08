@@ -19,13 +19,16 @@ function toMinutes(str) {
   return h * 60 + m;
 }
 
-// { dayKey: "mon".."sun", mins: minutos desde 00:00 } no fuso informado
+// { dayKey: "mon".."sun", date: "YYYY-MM-DD", mins: minutos desde 00:00 } no fuso informado
 export function nowInZone(timeZone, date = new Date()) {
   let fmt;
   try {
     fmt = new Intl.DateTimeFormat("en-US", {
       timeZone: timeZone || DEFAULT_TIMEZONE,
       weekday: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
@@ -34,7 +37,51 @@ export function nowInZone(timeZone, date = new Date()) {
     return nowInZone(DEFAULT_TIMEZONE, date);
   }
   const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, x.value]));
-  return { dayKey: p.weekday.toLowerCase(), mins: Number(p.hour) * 60 + Number(p.minute) };
+  return {
+    dayKey: p.weekday.toLowerCase(),
+    date: `${p.year}-${p.month}-${p.day}`,
+    mins: Number(p.hour) * 60 + Number(p.minute),
+  };
+}
+
+// "YYYY-MM-DD" + n dias
+export function addDays(date, n) {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+function dayKeyOf(date) {
+  return weekOrder[(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7];
+}
+
+// Horários especiais: hours.special = [{ date: "YYYY-MM-DD", hours: "09:00-14:00" | null (fechado), message }]
+// Numa data especial, o horário dela substitui o do dia da semana.
+export function getSpecial(hours, date) {
+  return Array.isArray(hours?.special) ? hours.special.find((s) => s?.date === date) : undefined;
+}
+
+function rangesOn(hours, date) {
+  const special = getSpecial(hours, date);
+  return special ? special.hours : hours?.[dayKeyOf(date)];
+}
+
+// datas especiais de hoje até `days` dias à frente, em ordem
+export function upcomingSpecials(hours, timeZone, days = 7, date) {
+  if (!Array.isArray(hours?.special)) return [];
+  const today = nowInZone(timeZone, date).date;
+  const last = addDays(today, days);
+  return hours.special
+    .filter((s) => s?.date && s.date >= today && s.date <= last)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((s) => ({ ...s, offset: Math.round((Date.parse(s.date) - Date.parse(today)) / 864e5) }));
+}
+
+// "Hoje", "Amanhã" ou "Qui, 24/12"
+export function specialDateLabel(date, offset) {
+  if (offset === 0) return "Hoje";
+  if (offset === 1) return "Amanhã";
+  const [, m, d] = date.split("-");
+  return `${dayNames[dayKeyOf(date)].slice(0, 3)}, ${d}/${m}`;
 }
 
 // Cada dia guarda uma string com um ou mais turnos separados por vírgula:
@@ -58,18 +105,14 @@ function parseRanges(value) {
   }));
 }
 
-function prevDayKey(dayKey) {
-  return weekOrder[(weekOrder.indexOf(dayKey) + 6) % 7];
-}
-
 // turno em andamento agora (de hoje ou da madrugada vindo de ontem)
 function currentRange(hours, timeZone, date) {
-  const { dayKey, mins } = nowInZone(timeZone, date);
-  const today = parseRanges(hours?.[dayKey]).find((r) =>
+  const { date: day, mins } = nowInZone(timeZone, date);
+  const match = parseRanges(rangesOn(hours, day)).find((r) =>
     r.overnight ? mins >= r.openMin : mins >= r.openMin && mins <= r.closeMin,
   );
-  if (today) return today;
-  return parseRanges(hours?.[prevDayKey(dayKey)]).find((r) => r.overnight && mins < r.closeMin) || null;
+  if (match) return match;
+  return parseRanges(rangesOn(hours, addDays(day, -1))).find((r) => r.overnight && mins < r.closeMin) || null;
 }
 
 export function isOpenNow(hours, timeZone, date) {
@@ -83,22 +126,21 @@ export function getClosingTime(hours, timeZone, date) {
 export function getNextOpenInfo(hours, timeZone, date) {
   if (!hours) return null;
 
-  const { dayKey: todayKey, mins } = nowInZone(timeZone, date);
-  const todayIndex = weekOrder.indexOf(todayKey);
+  const { date: today, mins } = nowInZone(timeZone, date);
   const firstOpen = (value) => parseRanges(value).sort((a, b) => a.openMin - b.openMin)[0];
 
   // 1. Ainda abre hoje?
-  const later = parseRanges(hours[todayKey])
+  const later = parseRanges(rangesOn(hours, today))
     .filter((r) => r.openMin > mins)
     .sort((a, b) => a.openMin - b.openMin)[0];
   if (later) return { label: "hoje", time: later.open };
 
-  // 2. Procura nos próximos dias
-  for (let offset = 1; offset <= 6; offset++) {
-    const dayKey = weekOrder[(todayIndex + offset) % 7];
-    const first = firstOpen(hours[dayKey]);
+  // 2. Procura nos próximos dias (até 7: uma data especial pode fechar o único dia aberto da semana)
+  for (let offset = 1; offset <= 7; offset++) {
+    const day = addDays(today, offset);
+    const first = firstOpen(rangesOn(hours, day));
     if (first) {
-      const label = offset === 1 ? "amanhã" : dayNames[dayKey];
+      const label = offset === 1 ? "amanhã" : offset === 7 ? specialDateLabel(day) : dayNames[dayKeyOf(day)];
       return { label, time: first.open };
     }
   }

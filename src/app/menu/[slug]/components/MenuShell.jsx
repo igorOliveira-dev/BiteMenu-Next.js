@@ -2,13 +2,14 @@
 
 // Partes iguais nos 3 layouts do cardápio: barra de categorias, botão do carrinho, modais, carrinho e footer.
 // Recebe `m`, o retorno de useClientMenu.
-import { FaMinus, FaPlus, FaShoppingCart } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FaCalendarAlt, FaMinus, FaPlus, FaShoppingCart, FaTimes } from "react-icons/fa";
 import Image from "next/image";
 import GenericModal from "@/components/GenericModal";
 import XButton from "@/components/XButton";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { supabaseImg } from "@/lib/imageUtils";
-import { dayNames, formatOffset, splitRanges } from "@/utils/storeHours";
+import { dayNames, formatOffset, specialDateLabel, splitRanges } from "@/utils/storeHours";
 import { getContrastTextColor } from "@/utils/color";
 import { isSafeImageUrl, scrollToCategoryId } from "../useClientMenu";
 import CartDrawer from "./CartDrawer";
@@ -23,6 +24,137 @@ function formatHours(hours, toViewer) {
     if (!ranges.length) return { day: label, hours: "Fechado" };
     return { day: label, hours: ranges.map(([open, close]) => `${toViewer(open)} às ${toViewer(close)}`).join(" · ") };
   });
+}
+
+function specialHoursText(s, toViewer) {
+  const ranges = splitRanges(s.hours);
+  return ranges.length ? ranges.map(([o, c]) => `${toViewer(o)} às ${toViewer(c)}`).join(" · ") : "Fechado";
+}
+
+// Aviso flutuante de horário especial (feriados etc.) nos próximos 7 dias.
+// Clique abre o modal de horários; some com o X ou arrastando pro lado e não volta
+// até o dono mudar alguma data especial (fica salvo no localStorage por cardápio).
+function SpecialHoursNotice({ m }) {
+  const { menu, specials, toViewer, setHoursModalOpen, foregroundToUse, grayToUse, translucidToUse } = m;
+  const storageKey = `bm-special-dismissed-${menu.id}`;
+  // muda se o dono mexer em data, horário ou mensagem: aí o aviso volta mesmo já tendo sido fechado
+  const signature = specials?.length ? JSON.stringify(specials.map((s) => [s.date, s.hours, s.message])) : "";
+  const [hidden, setHidden] = useState(true); // começa escondido: localStorage só existe no cliente
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef(null);
+
+  useEffect(() => {
+    setHidden(!signature || localStorage.getItem(storageKey) === signature);
+  }, [signature, storageKey]);
+
+  if (hidden) return null;
+
+  const dismiss = () => {
+    localStorage.setItem(storageKey, signature);
+    setHidden(true);
+  };
+
+  const onPointerUp = () => {
+    if (!drag.current) return;
+    if (Math.abs(dx) > 80) dismiss();
+    else {
+      // toque sem arrastar = clique
+      if (!drag.current.moved) setHoursModalOpen(true);
+      setDx(0);
+    }
+    drag.current = null;
+    setDragging(false);
+  };
+
+  const many = specials.length > 1;
+
+  return (
+    // celular: largura toda no topo; telas maiores: canto superior direito, como notificação
+    <div
+      className="fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none sm:justify-end sm:px-5"
+      style={{ top: "max(12px, env(safe-area-inset-top))", animation: "popInAnim 250ms ease-out" }}
+    >
+      <div
+        role="status"
+        onPointerDown={(e) => {
+          drag.current = { x: e.clientX, moved: false };
+          setDragging(true);
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current) return;
+          const d = e.clientX - drag.current.x;
+          if (Math.abs(d) > 6) drag.current.moved = true;
+          setDx(d);
+        }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragging(false);
+          setDx(0);
+        }}
+        className="pointer-events-auto w-full max-w-md sm:max-w-sm cursor-pointer select-none overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md"
+        style={{
+          // fundo da loja + véu translúcido: legível em qualquer combinação de cores
+          backgroundColor: menu.background_color,
+          backgroundImage: `linear-gradient(${translucidToUse}, ${translucidToUse})`,
+          borderColor: translucidToUse,
+          color: foregroundToUse,
+          touchAction: "pan-y",
+          transform: `translateX(${dx}px)`,
+          opacity: 1 - Math.min(Math.abs(dx) / 200, 0.7),
+          transition: dragging ? "none" : "transform 200ms ease, opacity 200ms ease",
+        }}
+      >
+        <div className="flex items-start gap-3 p-3">
+          <div
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: menu.details_color, color: getContrastTextColor(menu.details_color) }}
+          >
+            <FaCalendarAlt />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: grayToUse }}>
+              {many ? "Horários especiais" : "Horário especial"}
+            </p>
+            <div className={`space-y-1.5 ${many ? "max-h-[40dvh] overflow-y-auto pr-1" : ""}`}>
+              {specials.map((s) => (
+                <div key={s.date}>
+                  <p className="text-sm leading-snug">
+                    <span className="font-bold">{specialDateLabel(s.date, s.offset)}</span>
+                    {" · "}
+                    {s.hours === null ? "Fechado" : specialHoursText(s, toViewer)}
+                  </p>
+                  {s.message ? (
+                    <p className="text-sm leading-snug break-words line-clamp-3" style={{ color: grayToUse }}>
+                      {s.message}
+                    </p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs underline underline-offset-2" style={{ color: grayToUse }}>
+              Ver todos os horários
+            </p>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Fechar aviso"
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={dismiss}
+            className="-mr-1 -mt-1 flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:opacity-70"
+            style={{ color: grayToUse }}
+          >
+            <FaTimes />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function CategoryNav({ m, className = "", style }) {
@@ -83,6 +215,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
     foregroundToUse,
     open,
     todayKey,
+    specials,
     tzDiff,
     viewerOffset,
     toViewer,
@@ -120,6 +253,8 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
 
   return (
     <>
+      <SpecialHoursNotice m={m} />
+
       {/* Botão Carrinho */}
       {menu.orders === "whatsapp" || menu.orders === "site_whatsapp" ? (
         <div
@@ -181,16 +316,36 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
               <p className="px-2 text-xs opacity-70">Horários no seu fuso ({formatOffset(viewerOffset)})</p>
             ) : null}
             {formatHours(menu.hours, toViewer).map(({ day, hours }, idx) => {
-              const dayKey = Object.keys(dayNames)[idx];
+              const keys = Object.keys(dayNames);
+              const dayKey = keys[idx];
               const isToday = dayKey === todayKey;
+              // data especial nos próximos 6 dias substitui a linha do dia da semana
+              const offset = (idx - keys.indexOf(todayKey) + 7) % 7;
+              const special = specials?.find((s) => s.offset === offset);
+              const [, mm, dd] = special ? special.date.split("-") : [];
               return (
                 <div
                   key={day}
-                  className="flex justify-between gap-3 px-3 py-1 rounded-lg"
+                  className="px-3 py-1 rounded-lg"
                   style={{ backgroundColor: isToday ? translucidToUse : "transparent" }}
                 >
-                  <span>{day}:</span>
-                  <span className="text-right">{hours}</span>
+                  <div className="flex justify-between gap-3">
+                    <span>
+                      {day}:
+                      {special && (
+                        <span
+                          className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold align-middle"
+                          style={{ backgroundColor: menu.details_color, color: getContrastTextColor(menu.details_color) }}
+                        >
+                          {dd}/{mm} especial
+                        </span>
+                      )}
+                    </span>
+                    <span className={`text-right ${special ? "font-semibold" : ""}`}>
+                      {special ? specialHoursText(special, toViewer) : hours}
+                    </span>
+                  </div>
+                  {special?.message ? <p className="text-sm opacity-70 break-words">{special.message}</p> : null}
                 </div>
               );
             })}

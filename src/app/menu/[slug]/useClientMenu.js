@@ -14,7 +14,7 @@ import useModalBackHandler from "@/hooks/useModalBackHandler";
 import useManualStore from "@/hooks/useManualStore";
 import { useThemeColor } from "@/providers/ThemeColorProvider";
 import { useCookieConsent } from "@/providers/CookieConsentProvider";
-import { getClosingTime, getNextOpenInfo, isOpenNow, nowInZone, shiftTime, zoneOffset } from "@/utils/storeHours";
+import { getClosingTime, getNextOpenInfo, isOpenNow, nowInZone, shiftTime, upcomingSpecials, zoneOffset } from "@/utils/storeHours";
 import { getContrastTextColor } from "@/utils/color";
 
 // util: encontra o primeiro ancestor rolável (ou retorna window)
@@ -130,6 +130,9 @@ export default function useClientMenu(rawMenu, ownerRole, demoTheme) {
   const closedColor = contrast === "white" ? "#f87171" : "#b91c1c"; // vermelho claro / vermelho escuro
 
   const todayKey = nowInZone(menu.timezone).dayKey;
+  // horários especiais de hoje até 6 dias à frente (aviso no topo e no modal de horários;
+  // 6 para cada data cair numa linha diferente da semana no modal)
+  const specials = useMemo(() => upcomingSpecials(menu.hours, menu.timezone, 6), [menu.hours, menu.timezone]);
 
   // horários exibidos no fuso de quem abre; aberto/fechado segue no fuso da loja.
   // fuso do cliente lido só no cliente pra não divergir do SSR
@@ -516,6 +519,7 @@ export default function useClientMenu(rawMenu, ownerRole, demoTheme) {
     open,
     statusText,
     todayKey,
+    specials,
     tzDiff,
     viewerOffset,
     toViewer,
