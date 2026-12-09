@@ -14,7 +14,7 @@ const page = () => {
         <p>Última atualização: 05/11/2026</p>
 
         <p>
-          O <strong>Bite Menu</strong>, operado por <strong>67.096.848 IGOR VENTURA DE OLIVEIRA</strong>, inscrita no CNPJ
+          O <strong>Bite Menu</strong>, operado por <strong>BITE MENU TECNOLOGIA LTDA</strong>, inscrita no CNPJ
           sob o nº 67.096.848/0001-37, valoriza sua privacidade e está comprometido com a proteção dos seus dados pessoais.
           Esta Política de Privacidade descreve como coletamos, utilizamos, armazenamos e protegemos suas informações ao
           utilizar nossos serviços, em conformidade com a{" "}

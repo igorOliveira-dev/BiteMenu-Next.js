@@ -559,7 +559,7 @@ export default function LandingPageV2() {
 
           <div className="text-center text-xs text-brand-muted md:text-right">
             © {new Date().getFullYear()} Bite Menu. <br /> Todos os direitos reservados.
-            <br /> 67.096.848 IGOR VENTURA DE OLIVEIRA
+            <br /> BITE MENU TECNOLOGIA LTDA
             <br /> CNPJ 67.096.848/0001-37
           </div>
         </div>
