@@ -166,6 +166,12 @@ const page = () => {
             vão para ele automaticamente)
           </li>
           <li>Status do pedido nos Pedidos (recebido, preparando, pronto, saiu para entrega, entregue), com filtro por status</li>
+          <li>
+            Comandas com QR Code: imprima comandas com a identidade do seu estabelecimento e entregue uma a cada cliente.
+            O cliente mostra a comanda para a câmera (no próprio celular ou no tablet da mesa) para enviar o pedido ou
+            ver a conta. Cada comanda tem sua própria conta, que você fecha no painel escolhendo a forma de pagamento.
+            Crie as comandas e ative em Mesas → Comandas
+          </li>
         </ul>
         <p className="docs-paragraph">
           As telas de caixa, cozinha e entregas começam desativadas: ative cada uma em Conta → Equipe conforme a

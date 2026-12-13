@@ -6,6 +6,7 @@ import Menu from "./tabs/Menu";
 import Orders from "./tabs/Orders";
 import Sales from "./tabs/Sales";
 import Tables from "./tabs/Tables";
+import Comandas from "./tabs/Comandas";
 import Stock from "./tabs/Stock";
 import WhatsappMessage from "./tabs/WhatsappMessage";
 import { useAlert } from "@/providers/AlertProvider";
@@ -480,6 +481,7 @@ const Dashboard = ({
         {selectedTab === "tables" && (
           <div className="block mx-auto w-full max-w-[1024px]">
             <Tables />
+            <Comandas />
           </div>
         )}
         {selectedTab === "stock" && (

@@ -52,6 +52,7 @@ export const plans = [
       "Logins para a equipe",
       "Tela de cozinha",
       "Tela de entregas",
+      "Comandas com QR Code",
     ],
     price: "69,90",
     yearlyPrice: "699,00",

@@ -13,6 +13,9 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import MyOrdersModal from "./MyOrdersModal";
+import ComandaBillModal from "./ComandaBillModal";
+import QrScanner, { comandaIdFromQr } from "@/components/QrScanner";
+import { STAFF_PLAN_ROLES } from "@/lib/staff";
 import { useCartContext } from "@/contexts/CartContext";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import PhoneInput from "react-phone-input-2";
@@ -181,6 +184,45 @@ function CartDrawerContent({
   }, [tableId, menu?.id]);
   // ────────────────────────────────────────────────────────────────────────
 
+  // ── Comanda (tasks/comandas) ─────────────────────────────────────────────
+  // Com comandas ligadas, pedido de mesa só é enviado lendo a comanda na câmera e vai para a conta dela.
+  // ?comanda=<id> (cliente leu o QR da comanda com o próprio celular): já fica vinculado, sem câmera.
+  const comandaParam = searchParams.get("comanda");
+  const [comandasEnabled, setComandasEnabled] = useState(false);
+  const [comandaInfo, setComandaInfo] = useState(null); // só a da URL; a lida no tablet não fica salva
+  const [scanKey, setScanKey] = useState(0);
+  const [billOpen, setBillOpen] = useState(false);
+  const [lastComandaLabel, setLastComandaLabel] = useState(null);
+
+  const loadComanda = async (id) => {
+    const res = await fetch(`/api/comandas?id=${encodeURIComponent(id)}&menu=${menu.id}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      customAlert(data.error || "Comanda não encontrada.", "error");
+      return null;
+    }
+    return data;
+  };
+
+  useEffect(() => {
+    if (!menu?.id || (!tableId && !comandaParam)) return;
+    supabase
+      .from("menus")
+      .select("comandas_enabled")
+      .eq("id", menu.id)
+      .maybeSingle()
+      .then(({ data }) => setComandasEnabled(!!data?.comandas_enabled));
+
+    if (!comandaParam) return;
+    loadComanda(comandaParam).then((data) => {
+      if (!data) return;
+      setComandaInfo({ id: data.id, label: data.label });
+      // sem mesa na URL, a comanda faz o papel da mesa (pedido no local, sem telefone)
+      if (!tableId) setTableInfo({ id: null, label: data.label, active: true });
+    });
+  }, [tableId, comandaParam, menu?.id]);
+  // ────────────────────────────────────────────────────────────────────────
+
   // ── Pedido de balcão (botão "Novo pedido" do painel) ─────────────────────
   // ?balcao=1 só vale se a conta logada é a do dono ou de alguém da equipe deste cardápio:
   // nome/telefone opcionais e o pedido é gravado direto, sem WhatsApp
@@ -189,6 +231,8 @@ function CartDrawerContent({
   // no balcão quem está logado é o dono/equipe: o pedido não é dele
   const customerId =
     !counterMode && profile?.account_type === "customer" ? profile.id : null;
+  // comandas são do Business: dono que caiu de plano volta à mesa normal, mesmo com a opção ligada
+  const comandaMode = comandasEnabled && STAFF_PLAN_ROLES.includes(ownerRole) && !!tableInfo && !counterMode;
 
   useEffect(() => {
     if (!counterRequested || !menu?.id) {
@@ -1076,7 +1120,7 @@ function CartDrawerContent({
 
   // ── Validação comum ──────────────────────────────────────────────────────
   function validateCustomerFields() {
-    if (!counterMode && costumerName.trim().length < 3) {
+    if (!counterMode && !comandaMode && costumerName.trim().length < 3) {
       customAlert("O nome deve ter pelo menos 3 letras.", "error");
       return false;
     }
@@ -1234,8 +1278,38 @@ function CartDrawerContent({
     }
   };
 
+  // ── Pedido na comanda: valida, lê a comanda (se não veio na URL) e envia ──
+  const confirmComandaOrder = () => {
+    saveCustomerInfo();
+    if (!validateCustomerFields()) return;
+    if (comandaInfo) sendComandaOrder(comandaInfo);
+    else setPurchaseStage("scanComanda");
+  };
+
+  const sendComandaOrder = async (comanda) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      if (!(await consumeCoupon()) || !(await consumeStock())) return;
+      await finalizeTableOrder({ comanda });
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
+  const onComandaScanned = async (text) => {
+    const id = comandaIdFromQr(text);
+    const data = id ? await loadComanda(id) : null;
+    if (!id) customAlert("Esse QR Code não é de uma comanda.", "error");
+    if (!data) {
+      setScanKey((k) => k + 1); // lê de novo
+      return;
+    }
+    sendComandaOrder({ id: data.id, label: data.label });
+  };
+
   // ── Pedido de mesa ou de balcão: sem WhatsApp, cai direto na aba Pedidos ─
-  const finalizeTableOrder = async ({ goToStage = "tableSuccess" } = {}) => {
+  const finalizeTableOrder = async ({ goToStage = "tableSuccess", comanda = null } = {}) => {
     const deliveryFee =
       !tableInfo && selectedService === "delivery" ? deliveryFeeValue : 0;
     const subtotal = (currentItems || []).reduce((acc, item) => {
@@ -1257,15 +1331,20 @@ function CartDrawerContent({
       menu_id: menu?.id || null,
       costumer_name: costumerName || null,
       costumer_phone: costumerPhone || null,
-      payment_method: selectedPayment || null,
-      change_requested: selectedPayment === "cash" ? needsChange : null,
+      // comanda: forma de pagamento só no fechamento. "comanda" e não null: as listas de pedidos
+      // filtram payment_method.neq.stripe, e null some desse filtro
+      payment_method: comanda ? "comanda" : selectedPayment || null,
+      change_requested: !comanda && selectedPayment === "cash" ? needsChange : null,
       change_for_amount:
-        selectedPayment === "cash" && needsChange
+        !comanda && selectedPayment === "cash" && needsChange
           ? normalizeMoney(changeForAmount)
           : null,
       service: tableInfo ? "dinein" : selectedService,
       table_id: tableInfo?.id ?? null,
-      table_label: tableInfo?.label ?? null,
+      table_label: comanda
+        ? tableInfo?.id ? `${tableInfo.label} · ${comanda.label}` : comanda.label
+        : tableInfo?.label ?? null,
+      ...(comanda && { comanda_id: comanda.id }),
       items_list: (currentItems || []).map((it) => ({
         name: it.name,
         qty: it.qty,
@@ -1324,6 +1403,7 @@ function CartDrawerContent({
     }
 
     cart.clear(menu?.id);
+    setLastComandaLabel(comanda?.label ?? null);
     if (counterMode) {
       // próximo cliente do balcão começa em branco
       setCostumerName("");
@@ -1642,6 +1722,17 @@ function CartDrawerContent({
             )
           </h3>
           <div className="flex items-center gap-4">
+            {comandaMode && (
+              <button
+                onClick={() => setBillOpen(true)}
+                className="cursor-pointer flex items-center gap-1 text-sm opacity-80 hover:opacity-100 transition"
+                style={{ color: foregroundToUse }}
+                aria-label="Ver conta da comanda"
+              >
+                <FaReceipt />
+                <span>Conta</span>
+              </button>
+            )}
             <button
               onClick={() => setMyOrdersOpen(true)}
               className="cursor-pointer flex items-center gap-1 text-sm opacity-80 hover:opacity-100 transition"
@@ -1961,6 +2052,8 @@ function CartDrawerContent({
                         ? "Pagamento em dinheiro"
                         : purchaseStage === "confirmingTable"
                           ? "Enviando pedido..."
+                          : purchaseStage === "scanComanda"
+                          ? "Mostre sua comanda"
                           : purchaseStage === "sendPix"
                             ? "Envio do PIX"
                             : purchaseStage === "pixOnline"
@@ -2235,6 +2328,32 @@ function CartDrawerContent({
                     )}
                   </div>
                 )}
+                {comandaMode ? (
+                  <>
+                    <p
+                      className="rounded-xl p-3 text-sm"
+                      style={{ backgroundColor: translucidToUse }}
+                    >
+                      {comandaInfo
+                        ? `O pedido vai para a conta da ${comandaInfo.label}. O pagamento é feito no fechamento da comanda.`
+                        : "Ao confirmar, mostre o QR Code da sua comanda para a câmera. O pagamento é feito no fechamento da comanda."}
+                    </p>
+                    <p className="mt-2">
+                      Valor do pedido:{" "}
+                      <strong>{formatCurrency(drawerTotal, menu?.currency)}</strong>
+                    </p>
+                    <button
+                      onClick={confirmComandaOrder}
+                      className="cursor-pointer hover:opacity-90 py-2 px-4 font-bold transition rounded-full"
+                      style={{
+                        backgroundColor: menu.details_color,
+                        color: getContrastTextColor(menu.details_color),
+                      }}
+                    >
+                      {comandaInfo ? "Confirmar pedido" : "Ler comanda e confirmar"}
+                    </button>
+                  </>
+                ) : (
                 <>
                   <div>
                     <label className="block text-sm font-medium">
@@ -2305,6 +2424,21 @@ function CartDrawerContent({
                     Confirmar
                   </button>
                 </>
+                )}
+              </div>
+            ) : purchaseStage === "scanComanda" ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-center" style={{ color: grayToUse }}>
+                  Aponte o QR Code da comanda para a câmera para enviar o pedido.
+                </p>
+                <QrScanner key={scanKey} onResult={onComandaScanned} color={menu.details_color} />
+                <button
+                  onClick={() => setPurchaseStage("costumerInfos")}
+                  className="cursor-pointer py-2 px-4 rounded-full font-semibold"
+                  style={{ backgroundColor: translucidToUse }}
+                >
+                  Voltar
+                </button>
               </div>
             ) : purchaseStage === "cashChange" ? (
               <div className="flex flex-col gap-3">
@@ -2546,6 +2680,8 @@ function CartDrawerContent({
                 <p className="text-sm" style={{ color: grayToUse }}>
                   {counterMode
                     ? "Pedido registrado! Ele já aparece em Pedidos recebidos."
+                    : lastComandaLabel
+                    ? `Pedido lançado na ${lastComandaLabel} e já está na cozinha!`
                     : `Seu pedido foi enviado para a ${tableInfo?.label || "mesa"} e já está na cozinha!`}
                 </p>
                 {finalValue > 0 && (
@@ -2607,6 +2743,19 @@ function CartDrawerContent({
               )}
           </div>
         </div>
+      )}
+
+      {billOpen && (
+        <ComandaBillModal
+          menu={menu}
+          comanda={comandaInfo}
+          loadComanda={loadComanda}
+          onClose={() => setBillOpen(false)}
+          bgColor={bgColor}
+          foregroundToUse={foregroundToUse}
+          grayToUse={grayToUse}
+          translucidToUse={translucidToUse}
+        />
       )}
 
       <MyOrdersModal

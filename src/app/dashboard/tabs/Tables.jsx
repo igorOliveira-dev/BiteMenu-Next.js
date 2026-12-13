@@ -13,6 +13,16 @@ import UpdatePlanModal from "./components/UpdatePlanModal";
 import { goToPlan, nextPlan, BUSINESS_LIMIT_TEXT } from "@/app/dashboard/components/PlanLockNotice";
 import { FaPlus, FaQrcode, FaTrash, FaChair, FaPen } from "react-icons/fa";
 
+// também vale para comandas (Comandas.jsx)
+export const getTableLimitByRole = (role) => {
+  if (role === "free") return 5;
+  if (role === "plus") return 15;
+  if (role === "pro") return 100;
+  if (role === "business" || role === "enterprise") return 1000;
+  if (role === "admin" || role === "designer") return Infinity;
+  return 5;
+};
+
 const Tables = () => {
   const { menu, loading: menuLoading } = useMenu();
   const ownerRole = useOwnerRole(menu?.owner_id);
@@ -60,15 +70,6 @@ const Tables = () => {
   useEffect(() => {
     if (menu?.id) fetchTables();
   }, [menu?.id]);
-
-  const getTableLimitByRole = (role) => {
-    if (role === "free") return 5;
-    if (role === "plus") return 15;
-    if (role === "pro") return 100;
-    if (role === "business" || role === "enterprise") return 1000;
-    if (role === "admin" || role === "designer") return Infinity;
-    return 5;
-  };
 
   const openTablesLimitModal = () => {
     setPlanModalOpen(true);

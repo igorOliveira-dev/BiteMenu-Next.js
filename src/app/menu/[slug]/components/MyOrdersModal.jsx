@@ -14,6 +14,7 @@ export const paymentLabels = {
   debit: "Débito",
   credit: "Crédito",
   cash: "Dinheiro",
+  comanda: "Na comanda (paga no fechamento)",
   stripe: "Cartão (online)",
 };
 
