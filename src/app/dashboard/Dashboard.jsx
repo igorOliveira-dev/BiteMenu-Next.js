@@ -60,6 +60,7 @@ const Dashboard = ({
   const router = useRouter();
   const { menu, loading } = useMenu();
   const [isOpen, setIsOpen] = useState(false);
+  const [tablesView, setTablesView] = useState("tables"); // aba Mesas: "tables" | "comandas"
   const customAlert = useAlert();
   const externalUrl = menu?.slug ? `https://external.bitemenu.com.br/menu/${menu.slug}` : "";
 
@@ -480,8 +481,26 @@ const Dashboard = ({
         )}
         {selectedTab === "tables" && (
           <div className="block mx-auto w-full max-w-[1024px]">
-            <Tables />
-            <Comandas />
+            <div className="px-4 pt-4 sm:px-6 sm:pt-6">
+              <div className="inline-flex gap-1 rounded-full border border-translucid p-1 text-sm">
+                {[
+                  ["tables", "Mesas"],
+                  ["comandas", "Comandas"],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setTablesView(key)}
+                    aria-pressed={tablesView === key}
+                    className={`cursor-pointer rounded-full px-4 py-1.5 font-semibold transition ${
+                      tablesView === key ? "bg-brand-select text-white" : "color-gray hover:opacity-80"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {tablesView === "tables" ? <Tables /> : <Comandas />}
           </div>
         )}
         {selectedTab === "stock" && (

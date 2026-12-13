@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import GenericModal from "@/components/GenericModal";
+import Skeleton, { SkeletonList } from "@/components/Skeleton";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { addonName } from "@/lib/stock";
 import { getContrastTextColor, contrastRatio } from "@/utils/color";
@@ -99,13 +100,22 @@ const Comandas = () => {
     fetchAll();
   }, [menu?.id]);
 
-  if (loading || comandas === null) return null;
+  if (loading || comandas === null)
+    return (
+      <div className="p-4 sm:p-6 flex flex-col gap-4 max-w-[1024px]">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-28" />
+          <Skeleton className="h-3 w-full max-w-md" />
+        </div>
+        <SkeletonList count={4} className="h-[88px] rounded-xl" gap="grid grid-cols-2 gap-3 sm:grid-cols-4" />
+      </div>
+    );
 
   // comandas são do Business (mesma lista de planos dos logins da equipe)
   if (ownerRole && !STAFF_PLAN_ROLES.includes(ownerRole))
     return (
-      <div className="p-4 sm:p-6 pt-0 sm:pt-0 flex flex-col gap-4 max-w-[1024px]">
-        <div className="border-t border-translucid pt-6 flex flex-col gap-4">
+      <div className="p-4 sm:p-6 flex flex-col gap-4 max-w-[1024px]">
+        <div className="flex flex-col gap-4">
           <h2 className="font-semibold">Comandas</h2>
           <PlanLockNotice
             plan="business"
@@ -220,8 +230,8 @@ const Comandas = () => {
   );
 
   return (
-    <div className="p-4 sm:p-6 pt-0 sm:pt-0 flex flex-col gap-4 max-w-[1024px]">
-      <div className="flex items-center justify-between gap-3 border-t border-translucid pt-6">
+    <div className="p-4 sm:p-6 flex flex-col gap-4 max-w-[1024px]">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Comandas</h2>
           <p className="text-xs color-gray mt-1">
