@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import UpdatePlanModal from "./components/UpdatePlanModal";
-import Loading from "@/components/Loading";
+import { SkeletonList } from "@/components/Skeleton";
 import { STOCK_ROLES, optionKey } from "@/lib/stock";
 import { FaBoxes, FaChevronLeft, FaSearch, FaSyncAlt } from "react-icons/fa";
 import Select from "@/components/Select";
@@ -223,9 +223,13 @@ const Stock = ({ setSelectedTab }) => {
     </div>
   );
 
-  if (menuLoading || !ownerRole) return <Loading />;
-
-  if (loading) return <Loading />;
+  if (menuLoading || !ownerRole || loading)
+    return (
+      <div className="p-4 sm:p-6 flex flex-col gap-4 max-w-[1024px]">
+        {header}
+        <SkeletonList count={6} className="h-16 rounded-xl" gap="flex flex-col gap-2" />
+      </div>
+    );
 
   if (items.length === 0) {
     return (

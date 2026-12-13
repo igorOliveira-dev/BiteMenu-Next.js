@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { updateMenuById } from "@/lib/queries/menus";
 import { getOrdersSummary } from "@/lib/queries/orders";
 import Loading from "@/components/Loading";
+import { SkeletonList } from "@/components/Skeleton";
 import { formatScheduled } from "@/lib/schedule";
 import {
   FaCheck,
@@ -961,7 +962,9 @@ const Orders = ({
               }
             />
 
-            {orders.length === 0 ? (
+            {orders.length === 0 && loadingOrders ? (
+              <SkeletonList count={4} className="h-44 rounded-2xl" gap="space-y-4" />
+            ) : orders.length === 0 ? (
               <p className="p-6 text-center color-gray">
                 Nenhum pedido encontrado com esses filtros.
               </p>
@@ -1341,10 +1344,10 @@ const Orders = ({
 
             {summaryLoading ? (
               <div className="space-y-2">
-                <div className="h-5 w-36 rounded-xl bg-translucid" />
-                <div className="h-10 w-full rounded-xl bg-translucid" />
-                <div className="h-10 w-full rounded-xl bg-translucid" />
-                <div className="h-4 w-28 rounded-xl bg-translucid" />
+                <div className="h-5 w-36 rounded-xl bg-translucid animate-pulse" />
+                <div className="h-10 w-full rounded-xl bg-translucid animate-pulse" />
+                <div className="h-10 w-full rounded-xl bg-translucid animate-pulse" />
+                <div className="h-4 w-28 rounded-xl bg-translucid animate-pulse" />
               </div>
             ) : (
               <>

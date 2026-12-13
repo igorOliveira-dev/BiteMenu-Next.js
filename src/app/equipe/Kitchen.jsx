@@ -17,7 +17,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { ORDER_STATUS, ORDER_STATUS_STYLE } from "@/lib/staff";
 import { serviceLabels } from "@/app/dashboard/tabs/components/print/PrintDocumentButton";
-import Loading from "@/components/Loading";
+import Skeleton from "@/components/Skeleton";
 import { addonName } from "@/lib/stock";
 
 // Próxima etapa de cada status; "ready" sai da fila da cozinha
@@ -273,7 +273,14 @@ export default function Kitchen({ menu, reloadTrigger, onBack }) {
   return (
     <div className="px-4" ref={containerRef}>
       {loading ? (
-        <Loading />
+        <div role="status" aria-label="Carregando" className="space-y-4">
+          <Skeleton className="h-6 w-56" />
+          <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {Array.from({ length: columns * 2 }, (_, i) => (
+              <Skeleton key={i} className={`rounded-2xl ${i % 2 ? "h-48" : "h-64"}`} />
+            ))}
+          </div>
+        </div>
       ) : (
         <>
           <div className="mb-4 flex items-center gap-3">

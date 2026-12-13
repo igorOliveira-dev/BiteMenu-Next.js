@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { FaChevronLeft } from "react-icons/fa";
 import useMenu from "@/hooks/useMenu";
-import Loading from "@/components/Loading";
+import { SkeletonPage } from "@/components/Skeleton";
 import useUser from "@/hooks/useUser";
 import UpdatePlanModal from "./components/UpdatePlanModal";
 import { supabase } from "@/lib/supabaseClient";
@@ -121,7 +121,7 @@ export default function WhatsappMessage({ setSelectedTab }) {
   const tabClass = (active) =>
     `flex-1 cursor-pointer rounded-xl py-1.5 text-sm transition ${active ? "bg-[var(--translucid)] font-medium" : "color-gray"}`;
 
-  if (loading || userLoading) return <Loading />;
+  if (loading || userLoading) return <SkeletonPage />;
   if (!menu) return <p>Você ainda não criou seu cardápio.</p>;
 
   return (

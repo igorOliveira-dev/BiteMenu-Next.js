@@ -6,6 +6,7 @@ import useMenu from "@/hooks/useMenu";
 import { supabase } from "@/lib/supabaseClient";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { ORDER_STATUS, ORDER_STATUS_STYLE, paidPillClass } from "@/lib/staff";
+import { SkeletonList } from "@/components/Skeleton";
 
 // Aba Agenda (Business): pedidos com data marcada pelo cliente (orders.scheduled_for).
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -199,7 +200,7 @@ export default function Schedule({ onOpenOrder }) {
             )}
           </div>
           {loading ? (
-            <p className="opacity-70">Carregando...</p>
+            <SkeletonList count={3} className="h-28 rounded-xl" gap="flex flex-col gap-3" />
           ) : dayOrders.length === 0 ? (
             <p className="opacity-70">Nenhum agendamento neste dia.</p>
           ) : (

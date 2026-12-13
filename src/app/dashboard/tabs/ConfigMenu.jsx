@@ -23,7 +23,7 @@ import { COLOR_PALETTES } from "@/consts/colorPallets";
 import { CURRENCIES } from "@/consts/currencies";
 import { getCurrencySymbol } from "@/lib/formatCurrency";
 import useMenu from "@/hooks/useMenu";
-import Loading from "@/components/Loading";
+import { SkeletonPage } from "@/components/Skeleton";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import useUser from "@/hooks/useUser";
@@ -1140,7 +1140,7 @@ const ConfigMenu = (props) => {
     setSpecials((list) => [...list.filter((s) => s.date >= todayInStore), { date: "", hours: "09:00-18:00", message: "" }]);
   const removeSpecial = (index) => setSpecials((list) => list.filter((_, i) => i !== index));
 
-  if (loading) return <Loading />;
+  if (loading) return <SkeletonPage />;
 
   // ---- Resumo de cada seção (mostra o estado atual, sem texto decorativo) ----
   const basicoSummary = [propTitle || "Sem nome", slug ? `/${slug}` : null].filter(Boolean).join(" · ");

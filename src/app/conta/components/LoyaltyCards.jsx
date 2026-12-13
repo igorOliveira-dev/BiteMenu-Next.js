@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import useUser from "@/hooks/useUser";
 import LoyaltyProgress from "@/components/LoyaltyProgress";
 import { isLoyaltyOn, loyaltyState } from "@/lib/loyalty";
+import { SkeletonList } from "@/components/Skeleton";
 
 // Fidelidades de que o cliente participa: cardápio com programa ativo e pelo menos 1 venda dele
 // (sales.customer_id + policy sales_select_own_customer, tasks/fidelidade/fidelidade.sql).
@@ -61,7 +62,7 @@ export default function LoyaltyCards() {
     })();
   }, [user?.id]);
 
-  if (!cards) return null;
+  if (!cards) return <SkeletonList count={2} className="h-32 rounded-2xl" />;
 
   return (
     <div className="space-y-3">

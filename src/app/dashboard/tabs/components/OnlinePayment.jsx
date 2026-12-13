@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
+import Skeleton from "@/components/Skeleton";
 
 // Pagamento online (Pix com split de 5% para o Bite Menu) via subconta ValidaPay.
 // Planos Pro e Business. Estados: none (formulário) → pending (análise/documentos) → active.
@@ -244,7 +245,17 @@ function downloadStatement({ transactions, period }) {
 
 function AccountDetails({ details, busy, onWithdraw, onFilter }) {
   const [view, setView] = useState("statement"); // "statement" (extrato) | "withdrawals" (saques)
-  if (!details.account) return <p className="text-sm opacity-60">Carregando...</p>;
+  if (!details.account)
+    return (
+      <div role="status" aria-label="Carregando" className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
+          <Skeleton className="h-20 rounded-xl" />
+          <Skeleton className="h-20 rounded-xl" />
+        </div>
+        <Skeleton className="h-10 rounded-xl" />
+        <Skeleton className="h-32 rounded-xl" />
+      </div>
+    );
   const { account } = details;
 
   return (
@@ -443,7 +454,13 @@ export default function OnlinePayment({ role }) {
     </a>
   );
 
-  if (!status) return wrap(<p className="text-xs opacity-60">Carregando...</p>);
+  if (!status)
+    return wrap(
+      <div role="status" aria-label="Carregando" className="space-y-2">
+        <Skeleton className="h-3 w-3/4" />
+        <Skeleton className="h-9 w-40 rounded-full" />
+      </div>,
+    );
   // fora do Pro/Business: aparece, mas não dá para cadastrar
   if (!allowed && status.stage === "none") return wrap(upgrade);
 

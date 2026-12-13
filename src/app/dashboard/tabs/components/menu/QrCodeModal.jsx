@@ -6,6 +6,7 @@ import GenericModal from "@/components/GenericModal";
 import { FaRegCopy, FaDownload, FaChevronLeft, FaWhatsapp, FaShareAlt } from "react-icons/fa";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
 import { IconAcessar } from "@/components/BrandIcons";
+import Skeleton from "@/components/Skeleton";
 
 export default function QrCodeModal({
   isOpen,
@@ -114,7 +115,10 @@ export default function QrCodeModal({
   return (
     <GenericModal title={title} zIndex={zIndex} onClose={onClose} wfull size="md" py={"24px"}>
       {!canShow ? (
-        <p className="text-sm opacity-80">Carregando link…</p>
+        <div role="status" aria-label="Carregando link" className="flex flex-col items-center gap-3">
+          <Skeleton className="w-[226px] h-[226px] rounded-xl" />
+          <Skeleton className="h-4 w-56" />
+        </div>
       ) : (
         <div className="flex flex-col items-center gap-3">
           <div ref={qrRef} className="bg-white p-3 rounded-xl border border-[var(--translucid)]">

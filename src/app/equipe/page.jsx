@@ -8,7 +8,7 @@ import { countVisibleOrders } from "@/lib/queries/orders";
 import { getStaff, STAFF_ROLES } from "@/lib/staff";
 import useUser from "@/hooks/useUser";
 import useMenu from "@/hooks/useMenu";
-import Loading from "@/components/Loading";
+import { SkeletonList } from "@/components/Skeleton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useAlert } from "@/providers/AlertProvider";
 import Orders from "@/app/dashboard/tabs/Orders";
@@ -65,8 +65,9 @@ export default function EquipePage() {
 
   if (!staff || menuLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loading />
+      <div className="pt-[95px] px-4">
+        <div className="fixed top-0 inset-x-0 h-[62px] m-2 my-3 rounded-xl bg-translucid border border-translucid" />
+        <SkeletonList count={4} className="h-40 rounded-2xl" gap="space-y-4" />
       </div>
     );
   }

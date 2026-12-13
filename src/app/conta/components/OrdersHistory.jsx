@@ -13,6 +13,7 @@ import {
   paymentLabels,
   serviceLabels,
 } from "@/app/menu/[slug]/components/MyOrdersModal";
+import { SkeletonList } from "@/components/Skeleton";
 
 const PAGE = 20;
 const POLL_MS = 15000;
@@ -217,7 +218,7 @@ export default function OrdersHistory({ onActiveCount }) {
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlight, history]);
 
-  if (!history) return null;
+  if (!history) return <SkeletonList count={3} className="h-28 rounded-2xl" />;
 
   const menuOf = (r) => ({
     slug: r.menuSlug || menus[r.menuId]?.slug,

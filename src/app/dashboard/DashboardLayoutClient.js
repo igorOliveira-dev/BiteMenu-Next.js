@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { hasMenu } from "@/lib/queries/menus";
 import { getStaff } from "@/lib/staff";
 import Loading from "@/components/Loading";
+import DashboardSkeleton from "@/app/dashboard/components/DashboardSkeleton";
 import useUser from "@/hooks/useUser";
 import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -18,6 +19,7 @@ import LegacyPlanModal from "@/app/dashboard/components/LegacyPlanModal";
 
 export default function DashboardLayoutClient({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, profile, loading } = useUser();
   const [checkingMenu, setCheckingMenu] = useState(true);
   const [ownerPlan, setOwnerPlan] = useState(null);
@@ -97,6 +99,23 @@ export default function DashboardLayoutClient({ children }) {
   }, [user, checkingMenu]);
 
   if (loading || checkingMenu) {
+    // painel principal: prévia do layout; subpáginas (pricing, pesquisa) seguem com o spinner
+    if (pathname === "/dashboard") {
+      return (
+        <>
+          <header className="fixed top-0 w-[calc(100%-20px)] flex items-center justify-between py-1.5 pl-4 pr-1.5 m-2 my-3 bg-brand-surface/85 border border-brand-line rounded-full">
+            <div className="hidden xs:block">
+              <BrandLogo as="a" href="/dashboard" />
+            </div>
+            <div className="block xs:hidden">
+              <BrandLogo as="a" href="/dashboard" showName={false} />
+            </div>
+            <ThemeToggle />
+          </header>
+          <DashboardSkeleton />
+        </>
+      );
+    }
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loading />

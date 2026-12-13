@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import useUser from "@/hooks/useUser";
 import { STAFF_PLAN_ROLES } from "@/lib/staff";
 import { FaChevronLeft, FaPen, FaChevronRight, FaLock, FaSignOutAlt } from "react-icons/fa";
-import Loading from "@/components/Loading";
+import { SkeletonPage } from "@/components/Skeleton";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
@@ -200,7 +200,7 @@ const Account = ({ setSelectedTab }) => {
   };
 
   if (loading) {
-    return <Loading />;
+    return <SkeletonPage />;
   }
 
   return (

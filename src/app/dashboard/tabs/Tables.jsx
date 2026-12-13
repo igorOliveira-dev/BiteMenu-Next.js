@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import GenericModal from "@/components/GenericModal";
-import Loading from "@/components/Loading";
+import Skeleton, { SkeletonList } from "@/components/Skeleton";
 import QrCodeModal from "./components/menu/QrCodeModal";
 import UpdatePlanModal from "./components/UpdatePlanModal";
 import { goToPlan, nextPlan, BUSINESS_LIMIT_TEXT } from "@/app/dashboard/components/PlanLockNotice";
@@ -217,7 +217,19 @@ const Tables = () => {
     setTables((prev) => prev.filter((t) => t.id !== table.id));
   };
 
-  if (menuLoading || loading) return <Loading />;
+  if (menuLoading || loading)
+    return (
+      <div className="p-4 sm:p-6 flex flex-col gap-4 max-w-[1024px]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-3 w-full max-w-md" />
+          </div>
+          <Skeleton className="h-9 w-28 rounded-full" />
+        </div>
+        <SkeletonList count={5} className="h-[54px] rounded-xl" gap="flex flex-col gap-2" />
+      </div>
+    );
 
   const qrUrl = qrTable ? `${baseUrl}/menu/${menu.slug}?mesa=${qrTable.id}` : "";
   const qrExternalUrl = qrTable ? `https://external.bitemenu.com.br/menu/${menu.slug}?mesa=${qrTable.id}` : "";

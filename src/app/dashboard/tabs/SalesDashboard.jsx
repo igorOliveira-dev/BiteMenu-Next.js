@@ -9,7 +9,7 @@ import useOwnerRole from "@/hooks/useOwnerRole";
 import useChartColors from "@/hooks/useChartColors";
 import { formatCurrency, getCurrencySymbol } from "@/lib/formatCurrency";
 import { supabase } from "@/lib/supabaseClient";
-import Loading from "@/components/Loading";
+import Skeleton from "@/components/Skeleton";
 import { useAlert } from "@/providers/AlertProvider";
 import SalesCharts from "./components/sales/SalesCharts";
 import SalesInsights from "./components/sales/SalesInsights";
@@ -554,7 +554,31 @@ const SalesDashboard = ({ setSelectedTab }) => {
     return rawSales.some((sale) => sale.net_total !== null);
   }, [rawSales]);
 
-  if (loading || ownerRole === null || (loadingSales && !loadedOnce)) return <Loading />;
+  if (loading || ownerRole === null || (loadingSales && !loadedOnce))
+    return (
+      <div role="status" aria-label="Carregando" className="px-2">
+        <div className="w-full max-w-[1100px] space-y-4 mt-2">
+          <div className="flex items-center gap-3 mb-5">
+            <Skeleton className="h-9 w-9 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          </div>
+          <Skeleton className="h-28 rounded-xl" />
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-24 rounded-xl" />
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-24 rounded-xl" />
+            <Skeleton className="h-24 rounded-xl" />
+          </div>
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+      </div>
+    );
 
   if (ownerRole === "free" || ownerRole === "plus") {
     return (

@@ -38,6 +38,7 @@ import { useCartContext } from "@/contexts/CartContext";
 import { supabase } from "@/lib/supabaseClient";
 import useMenu from "@/hooks/useMenu";
 import useOwnerRole from "@/hooks/useOwnerRole";
+import { MenuItemsSkeleton } from "@/app/dashboard/components/DashboardSkeleton";
 import { formatCurrency, getCurrencySymbol } from "@/lib/formatCurrency";
 import {
   FaPen,
@@ -2930,7 +2931,7 @@ export default function MenuItems({
   };
 
   if (menuLoading || loading || categories === null || ownerRole === null)
-    return <div className="p-4">Carregando categorias...</div>;
+    return <MenuItemsSkeleton color={translucidToUse} />;
   if (!menu) return <div className="p-4">Você ainda não criou um menu.</div>;
 
   return (

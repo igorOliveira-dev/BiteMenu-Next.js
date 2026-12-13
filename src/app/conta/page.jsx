@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaUser, FaReceipt, FaAddressCard, FaGift } from "react-icons/fa";
 import useUser from "@/hooks/useUser";
-import Loading from "@/components/Loading";
+import Skeleton, { SkeletonPage } from "@/components/Skeleton";
 import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 import Account from "@/app/dashboard/tabs/Account";
@@ -51,7 +51,28 @@ export default function ContaPage() {
     window.history.replaceState(null, "", `/conta?aba=${tab}`);
   };
 
-  if (loading || !user) return <Loading />;
+  if (loading || !user)
+    return (
+      <>
+        <header className="fixed top-0 w-[calc(100%-20px)] flex items-center justify-between py-1.5 pl-4 pr-1.5 m-2 my-3 bg-brand-surface/85 border border-brand-line rounded-full">
+          <BrandLogo as="a" href="/" />
+          <ThemeToggle />
+        </header>
+        <div className="flex flex-col lg:flex-row lg:items-start pt-[85px]">
+          <aside className="max-lg:fixed max-lg:bottom-2 max-lg:inset-x-2 max-lg:rounded-2xl max-lg:bg-brand-surface/70 lg:m-2 lg:w-64 lg:shrink-0 lg:rounded-2xl lg:bg-brand-surface border border-brand-line flex lg:flex-col lg:gap-1 p-2">
+            {TABS.map(({ tab }) => (
+              <div key={tab} className="flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 py-3 lg:px-3">
+                <Skeleton className="h-5 w-5 rounded-md" />
+                <Skeleton className="hidden lg:block h-4 w-28" />
+              </div>
+            ))}
+          </aside>
+          <main className="flex-1 min-w-0 px-4 lg:pt-2">
+            <SkeletonPage className="mx-auto max-w-[812px]" />
+          </main>
+        </div>
+      </>
+    );
 
   const current = TABS.find((t) => t.tab === selectedTab);
 

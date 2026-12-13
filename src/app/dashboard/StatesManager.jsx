@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/lib/supabaseClient";
 import useMenu from "@/hooks/useMenu";
 import Dashboard from "./Dashboard";
-import Loading from "@/components/Loading";
+import DashboardSkeleton from "./components/DashboardSkeleton";
 import { useAlert } from "@/providers/AlertProvider";
 import GenericModal from "@/components/GenericModal";
 import { FaChevronLeft } from "react-icons/fa";
@@ -751,7 +751,7 @@ export default function StatesManager({
     return saveAll(next);
   };
 
-  if (loading || !localState) return <Loading />;
+  if (loading || !localState) return <DashboardSkeleton />;
 
   return (
     <>

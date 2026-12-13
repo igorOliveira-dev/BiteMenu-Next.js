@@ -5,7 +5,7 @@ import useMenu from "@/hooks/useMenu";
 import useOwnerRole from "@/hooks/useOwnerRole";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { useAlert } from "@/providers/AlertProvider";
-import Loading from "@/components/Loading";
+import Skeleton from "@/components/Skeleton";
 import { FaBolt } from "react-icons/fa";
 import UpdatePlanModal from "../UpdatePlanModal";
 
@@ -21,7 +21,18 @@ const SalesSummary = ({
   const ownerRole = useOwnerRole(menu?.owner_id);
   const [showUpdatePlanModal, setShowUpdatePlanModal] = useState(false);
 
-  if (loading || loadingSales) return <Loading />;
+  if (loading || loadingSales)
+    return (
+      <div role="status" aria-label="Carregando" className="sm:p-4 p-3 mb-6 max-w-[1024px] rounded-2xl bg-translucid border border-translucid shadow-sm flex flex-col gap-4">
+        <Skeleton className="h-5 w-40" />
+        <div className="grid sm:grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-[76px] rounded-2xl" />
+          ))}
+        </div>
+        <Skeleton className="h-11 rounded-full" />
+      </div>
+    );
 
   return (
     <div className="sm:p-4 p-3 mb-6 max-w-[1024px] rounded-2xl bg-translucid border border-translucid shadow-sm flex flex-col gap-4">

@@ -10,7 +10,7 @@ import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import { STAFF_PLAN_ROLES, STAFF_ROLES } from "@/lib/staff";
 import UpdatePlanModal from "./components/UpdatePlanModal";
-import Loading from "@/components/Loading";
+import { SkeletonList } from "@/components/Skeleton";
 import Select from "@/components/Select";
 
 export async function staffApi(method, body) {
@@ -213,7 +213,7 @@ const Team = ({ setSelectedTab }) => {
       </form>
 
       {loading ? (
-        <Loading />
+        <SkeletonList count={3} className="h-[72px] rounded-2xl" gap="space-y-2" />
       ) : staff.length === 0 ? (
         <p className="p-6 text-center color-gray">Nenhum funcionário cadastrado.</p>
       ) : (

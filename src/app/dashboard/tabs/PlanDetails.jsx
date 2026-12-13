@@ -14,7 +14,7 @@ import {
   FaSyncAlt,
 } from "react-icons/fa";
 import { FaPix } from "react-icons/fa6";
-import Loading from "@/components/Loading";
+import { SkeletonPage } from "@/components/Skeleton";
 import useUser, { updateCachedProfile } from "@/hooks/useUser";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import { useAlert } from "@/providers/AlertProvider";
@@ -352,7 +352,7 @@ export default function PlanDetails({ setSelectedTab }) {
     };
   }, [subscriptionId, canceledAt, billingVersion]);
 
-  if (loading || !profile) return <Loading />;
+  if (loading || !profile) return <SkeletonPage />;
 
   const p = { ...profile, ...patch };
 

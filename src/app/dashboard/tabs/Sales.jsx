@@ -7,6 +7,7 @@ import { useAlert } from "@/providers/AlertProvider";
 import { supabase } from "@/lib/supabaseClient";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import Loading from "@/components/Loading";
+import { SkeletonList } from "@/components/Skeleton";
 import {
   FaTrash,
   FaChevronLeft,
@@ -544,7 +545,9 @@ const Sales = ({ setSelectedTab }) => {
 
         <h3 className="mb-3 text-base font-semibold">Histórico de vendas</h3>
         <div className="space-y-3 mb-4 max-w-[1024px]">
-          {!monthsList || monthsList.length === 0 ? (
+          {salesSummaryLoading && monthsList.length === 0 ? (
+            <SkeletonList count={4} className="h-16 rounded-2xl" />
+          ) : !monthsList || monthsList.length === 0 ? (
             <p className="p-6 text-center color-gray">
               Nenhuma venda encontrada.
             </p>
@@ -640,7 +643,12 @@ const Sales = ({ setSelectedTab }) => {
                       })}
                     </div>
 
-                    {monthPager[key]?.loading && <Loading />}
+                    {monthPager[key]?.loading &&
+                      (getFilteredSales(key).length === 0 ? (
+                        <SkeletonList count={3} className="h-16 rounded-xl" gap="space-y-2 my-2" />
+                      ) : (
+                        <Loading />
+                      ))}
 
                     {getFilteredSales(key).length === 0 &&
                     !monthPager[key]?.loading ? (

@@ -8,7 +8,7 @@ import { formatCurrency } from "@/lib/formatCurrency";
 import { ORDER_STATUS, ORDER_STATUS_STYLE, paidPillClass } from "@/lib/staff";
 import { mapsUrl } from "@/components/AddressFields";
 import { normalizeOrderForPrint, paymentLabels } from "@/app/dashboard/tabs/components/print/PrintDocumentButton";
-import Loading from "@/components/Loading";
+import Skeleton, { SkeletonList } from "@/components/Skeleton";
 
 // Entregas: pedidos de delivery ainda não entregues, mais antigos primeiro. Aparecem desde o recebimento;
 // com a tela da cozinha ligada, "Saí para entrega" só libera depois que a cozinha marca "Pronto".
@@ -60,7 +60,13 @@ export default function Delivery({ menu, reloadTrigger, onBack, courierId }) {
     if (status === "delivered") customAlert("Entrega concluída!", "success");
   };
 
-  if (loading) return <Loading />;
+  if (loading)
+    return (
+      <div className="px-4 space-y-4">
+        <Skeleton className="h-6 w-32" />
+        <SkeletonList count={3} className="h-36 rounded-2xl" />
+      </div>
+    );
 
   return (
     <div className="px-4">

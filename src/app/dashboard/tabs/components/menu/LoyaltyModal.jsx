@@ -10,6 +10,7 @@ import { LOYALTY_MAX, LOYALTY_MIN } from "@/lib/loyalty";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import UpdatePlanModal from "../UpdatePlanModal";
+import Skeleton from "@/components/Skeleton";
 
 const inputClass = "input w-full rounded-xl bg-translucid p-2 text-sm";
 const num = (v) => parseFloat(String(v ?? "").replace(",", "."));
@@ -160,7 +161,12 @@ export default function LoyaltyModal({ menuId, canSave, items = [], currency, on
         />
       )}
       {saved === undefined ? (
-        <p className="text-sm color-gray">Carregando…</p>
+        <div role="status" aria-label="Carregando" className="space-y-4">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-11 w-40 rounded-full" />
+        </div>
       ) : (
         <div className="space-y-4">
           {!canSave && (

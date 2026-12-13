@@ -8,6 +8,7 @@ import useMenu, { updateCachedMenu } from "@/hooks/useMenu";
 import { updateMenuById } from "@/lib/queries/menus";
 import { useAlert } from "@/providers/AlertProvider";
 import { ATTENDANT_INFO_MAX } from "@/lib/attendant";
+import Skeleton from "@/components/Skeleton";
 
 const PLACEHOLDER = `Ex.:
 - Entregamos em até 40 min no centro; bairros afastados até 1h.
@@ -168,7 +169,12 @@ export default function Attendant() {
             </p>
           </>
         ) : (
-          <p className="text-sm color-gray">Carregando…</p>
+          <div role="status" aria-label="Carregando" className="space-y-3">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-2.5 w-full rounded-full" />
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-2.5 w-full rounded-full" />
+          </div>
         )}
       </div>
     </div>

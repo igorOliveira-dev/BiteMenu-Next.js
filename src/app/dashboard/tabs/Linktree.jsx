@@ -27,6 +27,7 @@ import {
   normalizeUrl,
   safeUrl,
 } from "@/lib/linktree";
+import { SkeletonPage } from "@/components/Skeleton";
 
 // Aba Links (tasks/linktree/linktree-plan.md). Salva por conta própria, fora do "Salvar tudo", como a aba Landing.
 // O rascunho sobrevive à troca de aba (o Dashboard desmonta a aba) e some ao recarregar.
@@ -78,7 +79,7 @@ export default function Linktree() {
   const published = !!menu?.linktree;
   const dirty = !!draft && !!saved && (!published || JSON.stringify(preview) !== JSON.stringify(saved));
 
-  if (!menu || !draft) return <div className="p-4">Carregando...</div>;
+  if (!menu || !draft) return <SkeletonPage />;
 
   const publicUrl = typeof window !== "undefined" ? `${window.location.origin}/links/${menu.slug}` : "";
   const style = draft.style;
