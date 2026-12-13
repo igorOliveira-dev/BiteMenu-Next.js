@@ -17,7 +17,7 @@ async function loadMenus() {
   // quando houver avaliação, incluir rating_avg e rating_count aqui (tasks/descobrir/descobrir-avaliacoes.md)
   const { data, error } = await supabaseAdmin
     .from("menus")
-    .select("id, owner_id, slug, title, logo_url, banner_url, address_details, lat, lng, discover_landing, discover_links, categories(menu_items(name, description, visible))")
+    .select("id, owner_id, slug, title, logo_url, banner_url, details_color, address_details, lat, lng, discover_landing, discover_links, categories(menu_items(name, description, visible))")
     .eq("discoverable", true)
     .not("address_details", "is", null);
   if (error) throw error;
@@ -53,6 +53,7 @@ async function loadMenus() {
       title: m.title,
       logo_url: m.logo_url,
       banner_url: m.banner_url,
+      details_color: m.details_color,
       address_details: m.address_details,
       lat: m.lat,
       lng: m.lng,
@@ -115,6 +116,7 @@ export async function GET(request) {
       title: m.title,
       logo_url: m.logo_url,
       banner_url: m.banner_url,
+      details_color: m.details_color,
       neighborhood: m.address_details?.neighborhood || "",
       city: m.address_details?.city || "",
       state: m.address_details?.state || "",

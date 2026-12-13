@@ -24,6 +24,7 @@ import AddressFields, {
 } from "@/components/AddressFields";
 import { currentPosition, geocodeAddress } from "@/lib/deliveryRadius";
 import Select from "@/components/Select";
+import Skeleton from "@/components/Skeleton";
 
 const INFO_KEY = "customerInfo"; // mesmo endereço do carrinho e de /conta > Dados pessoais
 // coordenadas em chave própria: o carrinho regrava customerInfo inteiro e apagaria um campo extra
@@ -320,7 +321,20 @@ export default function DescobrirPage() {
               Não foi possível carregar os estabelecimentos. Tente de novo.
             </p>
           ) : results === null ? (
-            <p className="text-sm opacity-60">Carregando...</p>
+            <ul role="status" aria-label="Carregando" className="grid gap-3 sm:grid-cols-2">
+              {Array.from({ length: 6 }, (_, i) => (
+                <li key={i} className="overflow-hidden rounded-2xl border border-brand-line bg-brand-surface">
+                  <Skeleton className="h-16 rounded-none" />
+                  <span className="flex items-end gap-3 px-3 pb-2.5">
+                    <Skeleton className="-mt-6 h-12 w-12 shrink-0 rounded-xl border-2 border-brand-surface" />
+                    <span className="flex-1 space-y-1.5 pt-2">
+                      <Skeleton className="h-4 w-2/3" />
+                      <Skeleton className="h-3 w-1/3" />
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           ) : results.length === 0 ? (
             <div className="rounded-2xl border border-brand-line p-6 text-center">
               <p className="font-medium">
@@ -354,8 +368,11 @@ export default function DescobrirPage() {
                     landing={m.landing}
                     className="block overflow-hidden rounded-2xl border border-brand-line bg-brand-surface transition hover:border-brand-red"
                   >
-                    {/* metade de cima: faixa do banner (sem banner, faixa neutra do mesmo tamanho) */}
-                    <span className="block h-16 bg-translucid">
+                    {/* metade de cima: faixa do banner (sem banner, faixa na cor dos detalhes do cardápio) */}
+                    <span
+                      className="block h-16 bg-translucid"
+                      style={!m.banner_url && m.details_color ? { backgroundColor: m.details_color } : undefined}
+                    >
                       {m.banner_url && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
