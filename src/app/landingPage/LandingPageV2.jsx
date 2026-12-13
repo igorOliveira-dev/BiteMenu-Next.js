@@ -385,7 +385,7 @@ export default function LandingPageV2() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-card bg-bite p-6 text-white">
-              <p className="text-5xl font-extrabold tracking-tighter">2000+</p>
+              <p className="text-5xl font-extrabold tracking-tighter">2600+</p>
               <p className="mt-3 text-sm sm:text-base">estabelecimentos cadastrados</p>
             </div>
             {numbers.map((n) => (
