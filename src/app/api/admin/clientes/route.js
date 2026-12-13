@@ -1,5 +1,6 @@
 import { getUserFromRequest } from "@/lib/validapay";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 
 // Painel /admin/clientes (só role admin): perfis account_type = "customer" + nº de compras finalizadas (sales)
 export async function GET(req) {
@@ -10,18 +11,23 @@ export async function GET(req) {
     const { data: me } = await supabaseAdmin.from("profiles").select("role").eq("id", user.id).single();
     if (me?.role !== "admin") return Response.json({ error: "Sem permissão" }, { status: 403 });
 
-    const { data: profiles, error } = await supabaseAdmin.from("profiles").select("*").eq("account_type", "customer");
-    if (error) throw error;
+    // fetchAllRows: o PostgREST corta cada resposta em 1000 linhas
+    const profiles = await fetchAllRows(() =>
+      supabaseAdmin.from("profiles").select("*").eq("account_type", "customer").order("id"),
+    );
 
     // ponytail: puxa todas as sales com cliente; trocar por RPC com count/group by se ficar pesado
-    const { data: sales } = await supabaseAdmin
-      .from("sales")
-      .select("customer_id, created_at")
-      .not("customer_id", "is", null)
-      .limit(50000);
+    const sales = await fetchAllRows(() =>
+      supabaseAdmin
+        .from("sales")
+        .select("customer_id, created_at")
+        .not("customer_id", "is", null)
+        .order("created_at")
+        .order("id"),
+    );
 
     const stats = {};
-    for (const s of sales || []) {
+    for (const s of sales) {
       const st = (stats[s.customer_id] ||= { count: 0, last: null });
       st.count++;
       if (!st.last || s.created_at > st.last) st.last = s.created_at;
