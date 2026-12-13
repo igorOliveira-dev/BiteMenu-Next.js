@@ -31,6 +31,10 @@
 - [Vendas](https://www.bitemenu.com.br/docs/vendas): acompanhamento e análise de vendas
 - [Planos](https://www.bitemenu.com.br/docs/planos): detalhes de cada plano, troca e cancelamento
 - [Bite Menu IA](https://www.bitemenu.com.br/docs/bite-menu-ia): assistente de IA que prepara alterações no cardápio a partir de pedidos em texto
+- [Criar um item](https://www.bitemenu.com.br/docs/criar-item): cadastro de produto com foto, preço e descrição
+- [Variações e adicionais](https://www.bitemenu.com.br/docs/variacoes-e-adicionais): tamanhos e grupos de opções
+- [Configurações do cardápio](https://www.bitemenu.com.br/docs/configuracoes-basicas): dados da loja, entrega, pagamentos, aparência e horários
+- [Como fazer um pedido](https://www.bitemenu.com.br/docs/fazer-pedido): passo a passo para o cliente
 
 ## Acesso
 

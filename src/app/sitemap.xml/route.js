@@ -1,6 +1,7 @@
 // chave anon (menus é de leitura pública): o sitemap roda no build, onde a service role pode não existir
 import { supabase } from "@/lib/supabaseClient";
 import { listMenuSlugs } from "@/lib/queries/menus";
+import { DEFAULT_DOCS } from "@/content/docs";
 
 // Gerado no máximo 1x por dia: robôs acessam com frequência e a lista varre todos os menus
 export const revalidate = 86400;
@@ -18,14 +19,9 @@ export async function GET() {
     { url: `${BASE_URL}/pricing`, lastmod: "2026-03-25" },
     { url: `${BASE_URL}/about`, lastmod: "2025-10-29" },
     { url: `${BASE_URL}/faqs`, lastmod: "2026-05-12" },
-    { url: `${BASE_URL}/docs`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/como-comecar`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/planos`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/bite-menu-ia`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/cardapio-digital`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/pedidos`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/vendas`, lastmod: "2026-10-27" },
-    { url: `${BASE_URL}/docs/pix-online`, lastmod: "2026-11-05" },
+    { url: `${BASE_URL}/docs`, lastmod: "2026-12-13" },
+    // guias padrão do /docs (os criados no painel ficam de fora: precisariam do banco aqui)
+    ...DEFAULT_DOCS.map((d) => ({ url: `${BASE_URL}/docs/${d.slug}`, lastmod: "2026-12-13" })),
   ];
 
   // 🌐 Busca todos os menus registrados

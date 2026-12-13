@@ -301,6 +301,12 @@ const Admin = () => {
               Clientes (não donos)
             </a>
           </p>
+
+          <p className="text-center mb-2 text-sm">
+            <a href="/admin/docs" className="underline text-brand-red">
+              Documentação (guias e revisões)
+            </a>
+          </p>
         </>
       )}
 

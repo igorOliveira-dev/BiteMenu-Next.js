@@ -6,7 +6,10 @@
     "dev": "next dev --turbopack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "docs:check": "node scripts/docs-check.mjs",
+    "docs:baseline": "node scripts/docs-check.mjs --write",
+    "docs:screenshots": "node scripts/docs-screenshots.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
@@ -38,6 +41,7 @@
     "@types/react": "19.2.13",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.1.6",
+    "playwright-core": "^1.66.0",
     "tailwindcss": "^4.1.11",
     "typescript": "5.9.3"
   }

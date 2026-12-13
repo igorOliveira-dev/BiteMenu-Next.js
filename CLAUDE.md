@@ -112,6 +112,8 @@ Alias:
 
 Dropdown: usar `@/components/Select` (visual do Bite Menu), não `<select>` nativo (`tasks/dropdown/dropdown-resumo.md`).
 
+Documentação (`/docs`): ao mudar uma tela, atualizar os guias que a citam em `sources` (`src/content/docs/`) e rodar `npm run docs:check` (`tasks/docs/docs-resumo.md`).
+
 ---
 
 ## Commands
