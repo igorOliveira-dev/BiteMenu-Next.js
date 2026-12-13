@@ -208,6 +208,28 @@ const ChangePlanModal = ({ plan, cycle, currentPlanName, onClose }) => {
 const freePlan = plans.find((plan) => plan.id === "free");
 const enterprisePlan = plans.find((plan) => plan.id === "enterprise");
 
+// Preço do card: no anual mostra o valor cheio riscado e quanto economiza
+const PlanPrice = ({ plan, cycle }) =>
+  cycle === "yearly" && plan.yearlyPrice ? (
+    <div className="text-center mb-4">
+      <p className="text-sm color-gray line-through">R$ {plan.yearlyAnchor}/ano</p>
+      <p className="text-4xl font-bold">
+        <span className="text-base color-gray mr-1">R$</span>
+        {plan.yearlyPrice}
+        <span className="text-base color-gray">/ano</span>
+      </p>
+      <p className="text-sm font-semibold text-brand-eyebrow mt-1">
+        Economize {formatBRL(parseBRL(plan.yearlyAnchor) - parseBRL(plan.yearlyPrice))}
+      </p>
+    </div>
+  ) : (
+    <p className="text-4xl font-bold text-center mb-4">
+      <span className="text-base color-gray mr-1">R$</span>
+      {plan.price}
+      <span className="text-base color-gray">/mês</span>
+    </p>
+  );
+
 const PlansSection = ({ showFree = false }) => {
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [cycle, setCycle] = useState("monthly"); // "monthly" | "yearly"
@@ -382,25 +404,7 @@ const PlansSection = ({ showFree = false }) => {
             <div>
               <h2 className="font-bold mb-2 text-center">{plan.name}</h2>
               <hr className="border-translucid mb-4" />
-              {cycle === "yearly" && plan.yearlyPrice ? (
-                <div className="text-center mb-4">
-                  <p className="text-sm color-gray line-through">R$ {plan.yearlyAnchor}/ano</p>
-                  <p className="text-4xl font-bold">
-                    <span className="text-base color-gray mr-1">R$</span>
-                    {plan.yearlyPrice}
-                    <span className="text-base color-gray">/ano</span>
-                  </p>
-                  <p className="text-sm font-semibold text-brand-eyebrow mt-1">
-                    Economize {formatBRL(parseBRL(plan.yearlyAnchor) - parseBRL(plan.yearlyPrice))}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-4xl font-bold text-center mb-4">
-                  <span className="text-base color-gray mr-1">R$</span>
-                  {plan.price}
-                  <span className="text-base color-gray">/mês</span>
-                </p>
-              )}
+              <PlanPrice plan={plan} cycle={cycle} />
               <ul className="mt-2">
                 {plan.features.map((feature, index) => (
                   <div key={index}>
@@ -432,7 +436,7 @@ const PlansSection = ({ showFree = false }) => {
       {/* Enterprise: faixa discreta abaixo da grade, pra quem procura esse nível (não compete com os 3 planos) */}
       {enterprisePlan && (
         <div
-          className={`w-full max-w-[1248px] mt-10 p-5 px-6 bg-translucid border rounded-xl flex flex-col lg:flex-row lg:items-center gap-6 ${
+          className={`w-full max-w-[1248px] mt-10 p-4 px-6 bg-degraded-t-speckled border rounded-xl flex flex-col lg:flex-row lg:items-center gap-6 transition ${
             highlight === "enterprise" ? "border-brand-select" : "border-[var(--translucid)]"
           }`}
         >
@@ -440,28 +444,27 @@ const PlansSection = ({ showFree = false }) => {
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-eyebrow">
               Para quem quer mais profissionalismo
             </p>
-            <h3 className="text-xl font-bold mt-1">{enterprisePlan.name}</h3>
+            <h2 className="font-bold mt-1">{enterprisePlan.name}</h2>
             <p className="text-sm color-gray mt-1">{enterprisePlan.tagline}</p>
           </div>
 
-          <ul className="flex-1 grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+          <ul className="flex-1 grid sm:grid-cols-2 gap-x-6">
             {enterprisePlan.features.map((feature) => (
-              <li key={feature} className="flex items-center gap-2">
-                <FaCheck className="shrink-0 text-st-done" />
-                {feature}
-              </li>
+              <div key={feature}>
+                <li className="flex items-center gap-2 mt-1">
+                  <FaCheck className="shrink-0 text-st-done" />
+                  {feature}
+                </li>
+                <hr className="border border-translucid" />
+              </div>
             ))}
           </ul>
 
-          <div className="lg:w-52 shrink-0 flex flex-col items-center gap-3">
-            <p className="text-2xl font-bold">
-              <span className="text-sm color-gray mr-1">R$</span>
-              {cycle === "yearly" ? enterprisePlan.yearlyPrice : enterprisePlan.price}
-              <span className="text-sm color-gray">{cycle === "yearly" ? "/ano" : "/mês"}</span>
-            </p>
+          <div className="lg:w-56 shrink-0 flex flex-col items-center">
+            <PlanPrice plan={enterprisePlan} cycle={cycle} />
             <button
               type="button"
-              className="w-full cursor-pointer px-4 py-2 rounded-full border border-[var(--translucid)] font-semibold transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cta-button w-full disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={selectDisabled(enterprisePlan)}
               onClick={() => handleSelect(enterprisePlan)}
             >
