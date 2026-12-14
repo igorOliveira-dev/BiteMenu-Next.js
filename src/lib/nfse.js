@@ -30,8 +30,9 @@ export async function focus(path, { method = "GET", body } = {}) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-// Horário de Brasília (sem horário de verão desde 2019) no formato que a DPS pede
-export const brNow = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 19) + "-03:00";
+// Horário de Brasília (sem horário de verão desde 2019) no formato que a DPS pede.
+// 1 min para trás: com o horário exato a Sefaz às vezes recusa (E0008, emissão posterior ao processamento)
+export const brNow = () => new Date(Date.now() - 3 * 3600000 - 60000).toISOString().slice(0, 19) + "-03:00";
 
 const CYCLE = { monthly: "mensal", yearly: "anual" };
 const planLabel = (priceId) => {
