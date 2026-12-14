@@ -78,7 +78,7 @@ export async function POST(req) {
         body: { ...body, dryRun: true },
       });
       if (!confirm) return json(summarize(sim, sub, isDowngrade));
-      return json(await pixUpgrade({ user, profile, sub, planId, targetCycle, amount: diffOf(sim) }));
+      return json(await pixUpgrade({ user, profile, sub, planId, targetCycle, amount: diffOf(sim, sub) }));
     }
 
     const result = await validapay(`/v1/subscriptions/${sub.subscriptionId}/items/${itemId}`, { method: "PUT", body });
@@ -140,7 +140,7 @@ function summarize(sim, sub, isDowngrade) {
   }
   return {
     kind: "charge_now",
-    amountNow: diffOf(sim),
+    amountNow: diffOf(sim, sub),
     paymentType: sub.paymentType,
     effectiveNow: true,
     nextChargeDate: sub.nextCycleChargeDate,
@@ -160,9 +160,14 @@ export async function GET(req) {
   }
 }
 
-// Diferença do upgrade: no Pix Automático a ValidaPay não cobra agora (chargeTotal 0) e põe a pró-rata no próximo débito
-const diffOf = (sim) =>
-  Math.round((sim.amounts?.chargeTotal || sim.amounts?.prorata || sim.prorataPeriod?.prorataAmount || 0) * 100) / 100;
+// Diferença do upgrade. No Pix Automático o chargeTotal da ValidaPay é o próximo débito inteiro
+// (pró-rata + mensalidade nova); a diferença a cobrar no Pix avulso é só a pró-rata
+const diffOf = (sim, sub) =>
+  Math.round(
+    (sub.paymentType === "PIX_AUTOMATICO"
+      ? (sim.amounts?.prorata ?? sim.prorataPeriod?.prorataAmount ?? 0)
+      : sim.amounts?.chargeTotal || sim.amounts?.prorata || 0) * 100,
+  ) / 100;
 
 // Upgrade no Pix Automático: cobra a diferença num Pix avulso; o item só é trocado depois de pago (applyPaidUpgrade).
 async function pixUpgrade({ user, profile, sub, planId, targetCycle, amount }) {
