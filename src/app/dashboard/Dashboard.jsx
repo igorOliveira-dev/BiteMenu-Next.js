@@ -500,7 +500,16 @@ const Dashboard = ({
                 ))}
               </div>
             </div>
-            {tablesView === "tables" ? <Tables /> : <Comandas />}
+            {tablesView === "tables" ? (
+              <Tables />
+            ) : (
+              <Comandas
+                onOpenOrder={(id) => {
+                  setOpenOrderId(id);
+                  setSelectedTab("orders");
+                }}
+              />
+            )}
           </div>
         )}
         {selectedTab === "stock" && (

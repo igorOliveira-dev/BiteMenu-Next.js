@@ -29,6 +29,7 @@ import {
   FaCreditCard,
   FaRegClock,
   FaCheck,
+  FaPen,
 } from "react-icons/fa";
 import { FaPix } from "react-icons/fa6";
 
@@ -47,7 +48,7 @@ const itemTotal = (it) =>
 
 // Comandas (tasks/comandas): cartão com QR que o cliente mostra na câmera para pedir ou ver a conta.
 // Conta em aberto = pedidos da comanda com is_paid = false; fechar marca como pagos e libera a comanda.
-const Comandas = () => {
+const Comandas = ({ onOpenOrder }) => {
   const { menu } = useMenu();
   const ownerRole = useOwnerRole(menu?.owner_id);
   const customAlert = useAlert();
@@ -449,7 +450,18 @@ const Comandas = () => {
                     <span>
                       Pedido {idx + 1} · {hhmm(o.created_at)}
                     </span>
-                    <span className="font-semibold">{formatCurrency(o.total, menu?.currency)}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="font-semibold">{formatCurrency(o.total, menu?.currency)}</span>
+                      {/* abre o pedido na aba Pedidos; ao salvar lá, a conta reflete (lê os pedidos de novo ao voltar) */}
+                      <button
+                        type="button"
+                        onClick={() => onOpenOrder?.(o.id)}
+                        className="cursor-pointer flex items-center gap-1 hover:opacity-80"
+                        aria-label={`Editar pedido ${idx + 1}`}
+                      >
+                        <FaPen /> Editar
+                      </button>
+                    </span>
                   </div>
                   <div className="divide-y divide-[var(--translucid)]">
                     {(o.items_list || []).map((it, i) => (

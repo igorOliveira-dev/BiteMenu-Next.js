@@ -236,6 +236,8 @@ Ligue **Usar comandas**. Com a opção ligada, pedidos feitos pelo QR Code da me
 2. Clique na conta da comanda, confira os pedidos e os descontos e escolha a **Forma de pagamento**.
 3. Confirme o fechamento: os pedidos ficam como pagos e a comanda fica livre para o próximo cliente.
 
+> [!dica] Precisa corrigir um pedido da conta (item, quantidade, preço)? Clique em [[Editar]] no pedido: ele abre em [[Pedidos]]. Ao salvar, a conta da comanda já mostra os valores novos.
+
 > [!atencao] Uma comanda com conta aberta não pode ser removida. Feche a conta antes.
 `,
   },

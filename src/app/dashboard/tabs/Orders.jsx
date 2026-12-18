@@ -1433,6 +1433,8 @@ const Orders = ({
                     payment_method: selectedOrder.payment_method,
                     items_list: selectedOrder.items_list,
                     delivery_fee: deliveryFee,
+                    // total gravado acompanha a edição (a conta da comanda soma esse campo)
+                    total: computeTotalWithDelivery(selectedOrder),
                   })
                   .eq("id", selectedOrder.id)
                   .select();
