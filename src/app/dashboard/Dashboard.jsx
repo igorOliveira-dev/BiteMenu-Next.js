@@ -113,7 +113,7 @@ const Dashboard = ({
   const [slug, setSlug] = useState("");
 
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
-  const previousCountRef = useRef(0);
+  const previousCountRef = useRef(null); // null = ainda não checou
   const [reloadOrderTrigger, setReloadOrderTrigger] = useState(0);
 
   const [orderQuantityChangeTrigger, setOrderQuantityChangeTrigger] = useState(0);
@@ -195,10 +195,10 @@ const Dashboard = ({
 
       if (printedIdsRef.current === null || count > previousCountRef.current) autoPrintNew();
 
-      if (previousCountRef.current > 0 && count > previousCountRef.current) {
+      if (previousCountRef.current != null && count > previousCountRef.current) {
         customAlert("Novo pedido recebido!", "success");
         if (menu?.sound_new_order) {
-          audioRef.current?.play();
+          audioRef.current?.play().catch(() => {});
         }
         setReloadOrderTrigger((prev) => prev + 1);
       }
