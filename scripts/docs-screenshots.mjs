@@ -111,7 +111,7 @@ const SHOTS = {
   variacao: {
     who: "owner",
     shot: async (p) => {
-      await openItem(p, "Pizza Brotinho Pepperoni");
+      await openItem(p, "Smash Duplo Cheddar");
       await p.getByRole("button", { name: /^Variação/ }).first().click();
       await W(p, 800);
     },
@@ -230,7 +230,7 @@ const SHOTS = {
       // não expõe o e-mail da conta de exemplo
       await p.evaluate(() =>
         document.querySelectorAll("main *").forEach((e) => {
-          if (!e.children.length && /@/.test(e.textContent)) e.textContent = "contato@lanchoneteexemplo.com.br";
+          if (!e.children.length && /@/.test(e.textContent)) e.textContent = "contato@ferroebrasa.com.br";
         }),
       );
     },

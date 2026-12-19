@@ -38,7 +38,7 @@ refazer o print.
 DOCS_OWNER_EMAIL=... DOCS_CUSTOMER_EMAIL=... DOCS_PASSWORD=... npm run docs:screenshots -- --only pedidos,cel-carrinho
 ```
 
-Contas de exemplo: estabelecimento com o cardápio "Lanchonete Exemplo" (`/menu/lanchoneteexemplo`) e um
+Contas de exemplo: estabelecimento com o cardápio "Ferro & Brasa Burger House" (`/menu/lanchoneteexemplo`) e um
 cliente. `cadastro-passo-1..4.png` são do assistente de criação e só saem de uma conta nova (não estão no
 script). Imagens de recurso pago (`plan` no script) são puladas enquanto a conta for Free.
 
