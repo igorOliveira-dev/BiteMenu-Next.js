@@ -17,6 +17,7 @@ import ComandaBillModal from "./ComandaBillModal";
 import QrScanner, { comandaIdFromQr } from "@/components/QrScanner";
 import { STAFF_PLAN_ROLES } from "@/lib/staff";
 import { useCartContext } from "@/contexts/CartContext";
+import { refreshCart } from "@/lib/cartPrices";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -265,6 +266,56 @@ function CartDrawerContent({
   const currentItems = cart.getItems(menu?.id);
   const currentTotalItems = cart.totalItems(menu?.id);
   const currentTotalPrice = cart.totalPrice(menu?.id);
+
+  // ── Preço certo ──────────────────────────────────────────────────────────
+  // O carrinho fica salvo no aparelho com o preço do dia em que o item entrou. Aqui ele é conferido com o banco:
+  // ao abrir o carrinho e, obrigatoriamente, ao confirmar o pedido. Mudou: corrige o carrinho e avisa.
+  // Retorna "ok", "changed" ou "error" (não deu para conferir).
+  const checkPrices = async () => {
+    const ids = [...new Set(currentItems.map((it) => it.id))];
+    if (!ids.length) return "ok";
+    let fresh;
+    try {
+      const res = await fetch("/api/orders/prices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ menuId: menu.id, ids }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      fresh = await res.json();
+    } catch (err) {
+      console.error("Erro ao conferir os preços do carrinho:", err);
+      return "error";
+    }
+
+    const { changes } = refreshCart(currentItems, fresh);
+    if (!changes.length) return "ok";
+    cart.refresh(menu.id, fresh);
+    const text = changes.map((c) =>
+      c.removed
+        ? `${c.name} não está mais disponível como você escolheu e saiu do carrinho`
+        : `${c.name} mudou de ${formatCurrency(c.from, menu?.currency)} para ${formatCurrency(c.to, menu?.currency)}`,
+    );
+    customAlert(`O cardápio foi atualizado: ${text.join("; ")}. Confira o novo total.`, "info", { duration: 8000 });
+    return "changed";
+  };
+
+  useEffect(() => {
+    if (open && cart.raw.hydrated) checkPrices();
+    // só ao abrir: rodar a cada mudança do carrinho repetiria a consulta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cart.raw.hydrated, menu?.id]);
+
+  // Antes de enviar o pedido ou gerar o Pix. false = não envia: volta ao carrinho corrigido, ou tenta de novo.
+  const pricesConfirmed = async () => {
+    const result = await checkPrices();
+    if (result === "changed") resetPurchase();
+    if (result === "error") {
+      customAlert("Não foi possível conferir os preços do pedido. Verifique sua conexão e tente de novo.", "error");
+    }
+    return result === "ok";
+  };
+  // ────────────────────────────────────────────────────────────────────────
 
   const categoryByItemId = useMemo(() => {
     const map = {};
@@ -1195,7 +1246,20 @@ function CartDrawerContent({
   }
   // ────────────────────────────────────────────────────────────────────────
 
-  const confirmCashChange = async () => {
+  // trava de clique duplo: um segundo clique durante a confirmação não repete pedido, cupom, estoque nem Pix
+  const submittingRef = useRef(false);
+  const submitOnce = async (fn) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      await fn();
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
+  const confirmCashChange = () => submitOnce(confirmCashChangeOnce);
+  const confirmCashChangeOnce = async () => {
     if (needsChange === null) {
       customAlert("Selecione se precisa de troco.", "error");
       return;
@@ -1212,10 +1276,11 @@ function CartDrawerContent({
       }
     }
 
+    if (!(await pricesConfirmed())) return;
     if (!(await consumeCoupon()) || !(await consumeStock())) return;
 
     if (tableInfo || counterMode) {
-      finalizeTableOrder();
+      await finalizeTableOrder();
       return;
     }
 
@@ -1227,18 +1292,7 @@ function CartDrawerContent({
     setPurchaseStage("whatsapp");
   };
 
-  // trava de clique duplo: um segundo clique durante a confirmação não repete cupom, estoque nem Pix
-  const submittingRef = useRef(false);
-  const confirmPurchase = async () => {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-    try {
-      await confirmPurchaseOnce();
-    } finally {
-      submittingRef.current = false;
-    }
-  };
-
+  const confirmPurchase = () => submitOnce(confirmPurchaseOnce);
   const confirmPurchaseOnce = async () => {
     saveCustomerInfo();
 
@@ -1248,6 +1302,8 @@ function CartDrawerContent({
       customAlert("Selecione a forma de pagamento", "error");
       return;
     }
+
+    if (!(await pricesConfirmed())) return;
 
     // mesmo carrinho com Pix em aberto: mostra o mesmo QR (sem gerar outro nem consumir cupom/estoque de novo)
     if (selectedPayment === "pix_online" && resumePixOnline()) return;
@@ -1286,16 +1342,12 @@ function CartDrawerContent({
     else setPurchaseStage("scanComanda");
   };
 
-  const sendComandaOrder = async (comanda) => {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-    try {
+  const sendComandaOrder = (comanda) =>
+    submitOnce(async () => {
+      if (!(await pricesConfirmed())) return;
       if (!(await consumeCoupon()) || !(await consumeStock())) return;
       await finalizeTableOrder({ comanda });
-    } finally {
-      submittingRef.current = false;
-    }
-  };
+    });
 
   const onComandaScanned = async (text) => {
     const id = comandaIdFromQr(text);
@@ -2624,7 +2676,11 @@ function CartDrawerContent({
                       Este Pix expirou. Gere um novo para concluir o pedido.
                     </p>
                     <button
-                      onClick={() => startPixOnline()}
+                      onClick={() =>
+                        submitOnce(async () => {
+                          if (await pricesConfirmed()) await startPixOnline();
+                        })
+                      }
                       className="cursor-pointer w-full py-2 px-4 rounded-full font-bold"
                       style={{
                         backgroundColor: menu.details_color,

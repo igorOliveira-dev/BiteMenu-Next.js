@@ -67,6 +67,8 @@ Na última tela, toque em [[Enviar confirmação]]. O WhatsApp abre com a mensag
 - **Bairro ou endereço fora da área de entrega**: escolha retirada ou fale com o estabelecimento.
 - **Estoque insuficiente**: algum item acabou; diminua a quantidade ou escolha outro.
 - **Cupom inválido ou expirado**: confira o código, a validade e o valor mínimo.
+- **“O cardápio foi atualizado”**: um item do seu carrinho mudou de preço ou saiu do cardápio. O carrinho já fica corrigido: confira o novo total e toque em [[Continuar compra]] de novo.
+- **Não foi possível conferir os preços**: verifique sua internet e toque em [[Confirmar]] outra vez.
 `,
   },
   {

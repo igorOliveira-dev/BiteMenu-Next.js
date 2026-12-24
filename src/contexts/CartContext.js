@@ -1,6 +1,7 @@
 // src/contexts/CartContext.js
 "use client";
 import React, { createContext, useReducer, useContext, useEffect } from "react";
+import { refreshCart } from "@/lib/cartPrices";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "bite_menu_cart_v1_multi";
@@ -25,7 +26,8 @@ function cartReducer(state, action) {
       const items = prev.items.map((it) => {
         if (equal(it, item)) {
           found = true;
-          return { ...it, qty: it.qty + item.qty };
+          // preço do que acabou de entrar: o da linha antiga pode estar desatualizado
+          return { ...it, price: item.price, qty: it.qty + item.qty };
         }
         return it;
       });
@@ -61,6 +63,23 @@ function cartReducer(state, action) {
       const { establishmentId, key } = action.payload;
       const prev = state.carts[establishmentId] || { items: [] };
       const items = prev.items.filter((_, idx) => idx !== key);
+
+      const nextCarts = { ...state.carts };
+      if (items.length === 0) {
+        delete nextCarts[establishmentId];
+      } else {
+        nextCarts[establishmentId] = { items };
+      }
+
+      return { ...state, carts: nextCarts };
+    }
+
+    case "REFRESH": {
+      // payload: { establishmentId, fresh }  // preços atuais do banco (src/lib/cartPrices.js)
+      const { establishmentId, fresh } = action.payload;
+      const prev = state.carts[establishmentId];
+      if (!prev) return state;
+      const { items } = refreshCart(prev.items, fresh);
 
       const nextCarts = { ...state.carts };
       if (items.length === 0) {
@@ -163,6 +182,10 @@ export function CartProvider({ children }) {
     remove: (establishmentId, key) => {
       if (!establishmentId) return;
       dispatch({ type: "REMOVE", payload: { establishmentId, key } });
+    },
+    refresh: (establishmentId, fresh) => {
+      if (!establishmentId || !fresh) return;
+      dispatch({ type: "REFRESH", payload: { establishmentId, fresh } });
     },
     clear: (establishmentId) => {
       dispatch({ type: "CLEAR", payload: establishmentId ? { establishmentId } : {} });

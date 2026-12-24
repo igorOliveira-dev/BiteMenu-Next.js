@@ -43,7 +43,7 @@
   "src/app/getstart/page.jsx": "0a31c86b12ec",
   "src/app/login/page.jsx": "e9d5c5c79628",
   "src/app/menu/[slug]/ClientMenu.jsx": "dae3d2ef5c51",
-  "src/app/menu/[slug]/components/CartDrawer.jsx": "eeab24a77361",
+  "src/app/menu/[slug]/components/CartDrawer.jsx": "3dd19c16f16b",
   "src/app/menu/[slug]/components/ComandaBillModal.jsx": "4528425b956d",
   "src/app/menu/[slug]/components/LoyaltyBanner.jsx": "c3be79aa37a8",
   "src/app/menu/[slug]/components/MenuShell.jsx": "366f6fe5ee0d",
