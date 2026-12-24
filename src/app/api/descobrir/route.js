@@ -10,17 +10,53 @@ const CACHE_MS = process.env.NODE_ENV === "production" ? 10 * 60 * 1000 : 0;
 // shortcut: cache em memória vale porque a produção roda numa instância só (igual ao proxy.js); com mais de uma,
 // cada uma tem o seu. Com milhares de cardápios, trocar por RPC/PostGIS no banco.
 let cache = { at: 0, menus: null };
+let loading = null;
+let failedAt = 0;
+const RETRY_MS = 60 * 1000;
+const BATCH = 100;
 
+// Uma carga por vez, dividida entre as visitas simultâneas. Lista vencida: responde com ela na hora e atualiza por
+// trás (a carga leva uns 9s). Se a carga falhar, espera 1 min para tentar de novo, em vez de repetir a cada visita.
 async function loadMenus() {
   if (cache.menus && Date.now() - cache.at < CACHE_MS) return cache.menus;
 
+  const old = CACHE_MS ? cache.menus : null; // em dev espera a lista nova
+  if (Date.now() - failedAt < RETRY_MS) {
+    if (old) return old;
+    throw new Error("carga falhou há menos de 1 min");
+  }
+  loading ??= fetchMenus()
+    .catch((e) => {
+      failedAt = Date.now();
+      throw e;
+    })
+    .finally(() => {
+      loading = null;
+    });
+  if (!old) return loading;
+  loading.catch((e) => console.error("[api/descobrir] atualização falhou, segue a lista anterior:", e));
+  return old;
+}
+
+async function fetchMenus() {
   // quando houver avaliação, incluir rating_avg e rating_count aqui (tasks/descobrir/descobrir-avaliacoes.md)
-  const { data, error } = await supabaseAdmin
-    .from("menus")
-    .select("id, owner_id, slug, title, logo_url, banner_url, details_color, address_details, lat, lng, discover_landing, discover_links, categories(menu_items(name, description, visible))")
-    .eq("discoverable", true)
-    .not("address_details", "is", null);
-  if (error) throw error;
+  // em lotes: todos os cardápios com os produtos numa consulta só estoura o tempo limite do banco (8s).
+  // Continua do último id em vez de .range(): pular linhas faz o banco montar de novo os produtos das puladas
+  const data = [];
+  for (;;) {
+    let query = supabaseAdmin
+      .from("menus")
+      .select("id, owner_id, slug, title, logo_url, banner_url, details_color, address_details, lat, lng, discover_landing, discover_links, categories(menu_items(name, description, visible))")
+      .eq("discoverable", true)
+      .not("address_details", "is", null)
+      .order("id")
+      .limit(BATCH);
+    if (data.length) query = query.gt("id", data.at(-1).id);
+    const { data: rows, error } = await query;
+    if (error) throw error;
+    data.push(...rows);
+    if (rows.length < BATCH) break;
+  }
 
   const ownerIds = [...new Set(data.map((m) => m.owner_id).filter(Boolean))];
   // em lotes: .in() com centenas de UUIDs estoura o tamanho da URL ("fetch failed")
