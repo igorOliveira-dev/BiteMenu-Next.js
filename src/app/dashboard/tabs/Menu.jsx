@@ -441,7 +441,7 @@ const Menu = (props) => {
 
   return (
     <>
-      <div className="px-2 lg:grid">
+      <div className="px-2 lg:grid lg:grid-cols-1">
         <div
           className={`flex lg:hidden flex-col items-end gap-2 ${
             changedFields.length > 0 ? "bottom-54" : "bottom-20"
