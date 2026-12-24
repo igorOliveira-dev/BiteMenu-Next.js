@@ -14,7 +14,7 @@ const docs = [
     body: `
 Com os logins da equipe, cada funcionário entra com o próprio usuário e senha e vê só a parte dele. Nenhum deles acessa o cardápio, as vendas ou o plano.
 
-- **Caixa**: vê e gerencia os pedidos.
+- **Caixa**: vê e gerencia os pedidos. Se você ativar, também responde o [chat com clientes](/docs/chat-com-clientes).
 - **Cozinha**: vê a fila de preparo, com itens, adicionais e observações, e marca o início do preparo e quando o pedido fica pronto.
 - **Entregador**: vê as entregas com endereço, link para o mapa, telefone, valor a cobrar e troco, e marca a saída e a entrega.
 
@@ -22,6 +22,7 @@ Com os logins da equipe, cada funcionário entra com o próprio usuário e senha
 
 1. Abra [[Conta]] › [[Equipe]].
 2. Ligue as telas que vai usar: **Tela do caixa**, **Tela da cozinha** e **Tela de entregas**. Elas começam desligadas.
+3. Para o caixa responder o chat, ligue também **Chat no caixa**. Precisa da tela do caixa e do chat ativados.
 
 Ao desligar uma tela, os logins daquela função perdem o acesso na hora.
 

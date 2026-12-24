@@ -14,7 +14,7 @@ const docs = [
     keywords: "configurar cardápio, informações básicas, nome da loja, descrição, endereço, cep, link, slug, url, moeda, dados da loja",
     sources: [CONFIG, STATES, "src/components/AddressFields.jsx"],
     body: `
-Todas as configurações da loja ficam num só lugar: [[Configurar cardápio]], no painel da direita da aba Cardápio (no celular, no botão flutuante). A tela é dividida em seções que abrem com um clique: **Informações básicas**, **Serviços e entrega**, **Pagamentos**, **Aparência** e **Horários**. Cada uma mostra um resumo do que está configurado (ex.: “3 serviços · frete fixo”).
+Todas as configurações da loja ficam num só lugar: [[Configurar cardápio]], no painel da direita da aba Cardápio (no celular, no botão flutuante). A tela é dividida em seções que abrem com um clique: **Informações básicas**, **Serviços e entrega**, **Atendimento ao cliente**, **Pagamentos**, **Aparência** e **Horários**. Cada uma mostra um resumo do que está configurado (ex.: “3 serviços · frete fixo”).
 
 ![Tela Configurações do cardápio](/docs-img/config-basico.png)
 
@@ -41,6 +41,8 @@ As mudanças desta tela não são gravadas campo a campo. Quando terminar, use [
 - [Horários de funcionamento e abertura da loja](/docs/horarios)
 - [Entrega, retirada e taxas](/docs/entrega-e-taxas)
 - [Formas de pagamento e chave PIX](/docs/formas-de-pagamento)
+- [Chat com clientes](/docs/chat-com-clientes)
+- [Exigir conta para finalizar o pedido](/docs/conta-obrigatoria)
 `,
   },
   {

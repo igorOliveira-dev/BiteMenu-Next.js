@@ -27,6 +27,8 @@ import { CUSTOM_LAYOUT_ROLES } from "@/lib/customLayout";
 import Linktree from "./tabs/Linktree";
 import { LINKTREE_ROLES } from "@/lib/linktree";
 import Schedule from "./tabs/Schedule";
+import Chat from "./tabs/Chat";
+import { countUnread } from "@/lib/chat";
 import { SCHEDULE_ROLES } from "@/lib/schedule";
 import Kitchen from "@/app/equipe/Kitchen";
 import Delivery from "@/app/equipe/Delivery";
@@ -36,7 +38,7 @@ import PixOnlineModal from "./components/PixOnlineModal";
 import TestimonialConsentModal from "./components/TestimonialConsentModal";
 import QrCodeModal from "./tabs/components/menu/QrCodeModal";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
-import { FaChartLine, FaLifeRing, FaShieldAlt, FaChair, FaGlobe, FaMagic, FaPalette, FaLink, FaCalendarAlt } from "react-icons/fa";
+import { FaChartLine, FaLifeRing, FaShieldAlt, FaChair, FaGlobe, FaMagic, FaPalette, FaLink, FaCalendarAlt, FaComments } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
 import { countVisibleOrders, listRecentVisibleOrders } from "@/lib/queries/orders";
 import useUser from "@/hooks/useUser";
@@ -214,6 +216,33 @@ const Dashboard = ({
     return () => clearInterval(interval);
   }, [menu?.id, orderQuantityChangeTrigger, profile?.role]);
 
+  // Chat só com a opção ativada em Configurações > Atendimento ao cliente
+  const showChat = (usingExternal ? externalState?.chatEnabled : menu?.chat_enabled) === true;
+  const [chatUnread, setChatUnread] = useState(0);
+  const chatUnreadRef = useRef(null); // null = ainda não checou
+  const selectedTabRef = useRef(selectedTab);
+  useEffect(() => {
+    selectedTabRef.current = selectedTab;
+  }, [selectedTab]);
+
+  const checkChat = async () => {
+    const total = await countUnread("store", "menu_id", menu.id);
+    if (chatUnreadRef.current !== null && total > chatUnreadRef.current && selectedTabRef.current !== "chat") {
+      customAlert("Nova mensagem no chat!", "success");
+      if (menu?.sound_new_order) audioRef.current?.play().catch(() => {});
+    }
+    chatUnreadRef.current = total;
+    setChatUnread(total);
+  };
+
+  useEffect(() => {
+    if (!menu?.id || !showChat) return;
+    checkChat();
+    const interval = setInterval(checkChat, 30000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menu?.id, showChat]);
+
   // Modal de compartilhamento (hamburger) fecha com botão "Voltar"
   useModalBackHandler(isOpen, () => setIsOpen(false));
 
@@ -284,6 +313,7 @@ const Dashboard = ({
     { tab: "orders", label: "Pedidos", Icon: IconSino },
     { tab: "sales", label: "Vendas", Icon: FaChartLine },
     { tab: "tables", label: "Mesas", Icon: FaChair },
+    ...(showChat ? [{ tab: "chat", label: "Chat", Icon: FaComments, desktopOnly: true }] : []),
     ...(showSchedule ? [{ tab: "schedule", label: "Agenda", Icon: FaCalendarAlt, desktopOnly: true }] : []),
     ...(LANDING_ROLES.includes(profile?.role) ? [{ tab: "landing", label: "Landing page", Icon: FaGlobe, desktopOnly: true, extra: true }] : []),
     ...(LINKTREE_ROLES.includes(profile?.role) ? [{ tab: "links", label: "Links", Icon: FaLink, desktopOnly: true, extra: true }] : []),
@@ -361,6 +391,11 @@ const Dashboard = ({
                         {pendingOrdersCount}
                       </span>
                     )}
+                    {tab === "chat" && chatUnread > 0 && (
+                      <span className="absolute -top-2 -right-3 bg-bite ring-2 ring-brand-surface text-white rounded-full text-[10px] min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+                        {chatUnread}
+                      </span>
+                    )}
                   </span>
                   <span className={labelClass}>
                     {tab === "menu" && changedFields.length > 0 ? `${label} *` : label}
@@ -400,9 +435,14 @@ const Dashboard = ({
               onClick={() => setIsOpen(true)}
               aria-label="Mais opções"
               aria-expanded={isOpen}
-              className={`${navClass(["schedule", "landing", "links", "attendant", "customLayout", "account"].includes(selectedTab))} lg:hidden`}
+              className={`${navClass(["chat", "schedule", "landing", "links", "attendant", "customLayout", "account"].includes(selectedTab))} lg:hidden`}
             >
-              <FaBars className="text-lg shrink-0" />
+              <span className="relative shrink-0">
+                <FaBars className="text-lg" />
+                {showChat && chatUnread > 0 && (
+                  <span aria-label="Mensagens não lidas no chat" className="absolute -top-1 -right-1.5 h-2.5 w-2.5 rounded-full bg-bite ring-2 ring-brand-surface" />
+                )}
+              </span>
             </button>
           </div>
 
@@ -471,7 +511,7 @@ const Dashboard = ({
         </div>
         {selectedTab === "orders" && (
           <div className="block">
-            <Orders openOrderId={openOrderId} setSelectedTab={setSelectedTab} reloadTrigger={reloadOrderTrigger} setOrderQuantityChangeTrigger={setOrderQuantityChangeTrigger} />
+            <Orders chatEnabled={showChat} onChatRead={checkChat} openOrderId={openOrderId} setSelectedTab={setSelectedTab} reloadTrigger={reloadOrderTrigger} setOrderQuantityChangeTrigger={setOrderQuantityChangeTrigger} />
           </div>
         )}
         {selectedTab === "sales" && (
@@ -573,6 +613,11 @@ const Dashboard = ({
         {selectedTab === "landing" && LANDING_ROLES.includes(profile?.role) && (
           <div className="block mx-auto w-full max-w-[1400px]">
             <Landing />
+          </div>
+        )}
+        {selectedTab === "chat" && showChat && (
+          <div className="mx-auto h-full w-full max-w-[1100px]">
+            <Chat onRead={checkChat} />
           </div>
         )}
         {selectedTab === "schedule" && showSchedule && (
@@ -695,6 +740,17 @@ const Dashboard = ({
             <FaQrcode className="text-lg shrink-0" />
             Compartilhar cardápio
           </button>
+          {showChat && (
+            <button onClick={() => handleMenuSelect("chat")} className={drawerItemClass(selectedTab === "chat")}>
+              <FaComments className="text-lg shrink-0" />
+              Chat
+              {chatUnread > 0 && (
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-bite px-1 text-[11px] font-bold text-white">
+                  {chatUnread}
+                </span>
+              )}
+            </button>
+          )}
           {showSchedule && (
             <button onClick={() => handleMenuSelect("schedule")} className={drawerItemClass(selectedTab === "schedule")}>
               <FaCalendarAlt className="text-lg shrink-0" />

@@ -13,7 +13,7 @@ const docs = [
     keywords: "como pedir, fazer pedido, comprar, carrinho, finalizar pedido, delivery, retirada, endereço, troco, pagar, confirmar no whatsapp, cupom, não consigo pedir, loja fechada",
     sources: [CART, "src/app/menu/[slug]/components/MenuShell.jsx", "src/app/menu/[slug]/components/VariationPicker.jsx"],
     body: `
-Você não precisa baixar aplicativo nem criar conta para pedir. É só abrir o link ou o QR Code do estabelecimento.
+Você não precisa baixar aplicativo: é só abrir o link ou o QR Code do estabelecimento. Alguns estabelecimentos pedem uma [conta de cliente](/docs/conta-de-cliente), que é grátis, para finalizar o pedido.
 
 ## 1. Escolha os itens
 
@@ -29,6 +29,8 @@ Você não precisa baixar aplicativo nem criar conta para pedir. É só abrir o 
 Toque em [[Carrinho]], no canto da tela. Lá você muda quantidades, remove itens e aplica um **Cupom de desconto**, se tiver. Depois, toque em [[Continuar compra]].
 
 ![Carrinho com os itens escolhidos|celular](/docs-img/cel-carrinho.png)
+
+Se o estabelecimento exigir conta, aparece o login: entre ou toque em **Registre-se**. Depois você volta ao pedido, com o carrinho guardado.
 
 ## 3. Escolha como receber
 
@@ -59,6 +61,10 @@ Na última tela, toque em [[Enviar confirmação]]. O WhatsApp abre com a mensag
 ![Confirmação no WhatsApp|celular](/docs-img/cel-whatsapp.png)
 
 > [!dica] Crie uma [conta de cliente](/docs/conta-de-cliente) para seus dados virem preenchidos nos próximos pedidos e para acompanhar o andamento.
+
+## Falar com o estabelecimento
+
+Se o estabelecimento usa o chat, o botão [[Conversar]] aparece no seu pedido, em **Meus pedidos**. Veja [como conversar sobre um pedido](/docs/conversar-com-estabelecimento).
 
 ## Não consigo finalizar. E agora?
 
@@ -102,6 +108,46 @@ Algumas casas entregam uma **comanda com QR Code** na chegada. Ela identifica a 
 `,
   },
   {
+    slug: "conversar-com-estabelecimento",
+    title: "Conversar com o estabelecimento sobre um pedido",
+    summary: "Envie mensagens sobre o seu pedido e leia as respostas em Meus pedidos.",
+    category: "cliente-pedidos",
+    audience: "cliente",
+    plan: null,
+    position: 3,
+    keywords: "chat, conversa, mensagem, falar com o restaurante, falar com a loja, tirar dúvida, problema no pedido, mudar pedido, contato, resposta, conversa sumiu, conversa apagada",
+    sources: ["src/app/conta/components/OrdersHistory.jsx", "src/components/OrderChat.jsx", "src/components/ChatThread.jsx", "src/lib/chat.js"],
+    body: `
+Alguns estabelecimentos respondem pelo chat do Bite Menu. Quando ele está ativo, cada pedido feito com a sua [conta de cliente](/docs/conta-de-cliente) tem o botão [[Conversar]].
+
+## Enviar uma mensagem
+
+1. Entre em [bitemenu.com.br/conta](/conta) e abra **Meus pedidos**.
+2. No pedido, toque em [[Conversar]].
+3. Escreva a mensagem e envie.
+
+![Conversa sobre um pedido|celular](/docs-img/cel-chat.png)
+
+Cada pedido tem a própria conversa, e o estabelecimento também pode começar.
+
+## Ver a resposta
+
+A resposta aparece na mesma conversa. Um número vermelho no ícone de **Meus pedidos** e no botão [[Conversar]] mostra as mensagens novas.
+
+O Bite Menu não avisa por e-mail nem por notificação no celular: volte a **Meus pedidos** para conferir.
+
+> [!atencao] Cada conversa é apagada depois de **7 dias sem mensagens**. Ela também deixa de aparecer se o estabelecimento desativar o chat.
+
+## Não encontrei o botão
+
+- O estabelecimento não ativou o chat.
+- O pedido foi feito sem entrar na conta, foi pago com Pix online ou foi enviado só pelo WhatsApp.
+- O pedido foi feito há mais de 7 dias e já foi finalizado, ou foi excluído pelo estabelecimento.
+
+Nesses casos, use os contatos que aparecem no cardápio, como o WhatsApp.
+`,
+  },
+  {
     slug: "conta-de-cliente",
     title: "Conta de cliente: cadastro e acompanhamento de pedidos",
     summary: "Crie sua conta grátis para acompanhar pedidos em tempo real, ver o histórico e não digitar seus dados de novo.",
@@ -135,6 +181,10 @@ Os pedidos **Em andamento** mostram a etapa atual (recebido, preparando, pronto,
 Os anteriores ficam no histórico. Se o estabelecimento remover um pedido do painel dele, você continua vendo esse pedido, como **Encerrado**.
 
 ![Meus pedidos na conta de cliente|celular](/docs-img/cel-conta-cliente.png)
+
+## Conversar sobre um pedido
+
+Se o estabelecimento usa o chat, o pedido tem o botão [[Conversar]]. Veja [como funciona](/docs/conversar-com-estabelecimento).
 
 ## Seus dados
 

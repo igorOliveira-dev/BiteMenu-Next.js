@@ -11,6 +11,7 @@ import Account from "@/app/dashboard/tabs/Account";
 import OrdersHistory, { countActiveOrders } from "./components/OrdersHistory";
 import PersonalInfo from "./components/PersonalInfo";
 import LoyaltyCards from "./components/LoyaltyCards";
+import { countUnread } from "@/lib/chat";
 
 // ?aba=<tab> abre direto numa seção (ex.: o menu da navbar abre ?aba=pedidos)
 const TABS = [
@@ -25,6 +26,7 @@ export default function ContaPage() {
   const { user, loading } = useUser();
   const [selectedTab, setSelectedTab] = useState("perfil");
   const [activeOrders, setActiveOrders] = useState(0);
+  const [unread, setUnread] = useState(0); // mensagens não lidas nos pedidos
 
   // lido após o mount (sem useSearchParams, que exigiria Suspense)
   useEffect(() => {
@@ -39,6 +41,14 @@ export default function ContaPage() {
       setActiveOrders(n);
       if (n > 0 && !new URLSearchParams(window.location.search).get("aba"))
         setSelectedTab("pedidos");
+    });
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    countUnread("customer", "customer_id", user.id).then((n) => {
+      setUnread(n);
+      if (n > 0 && !new URLSearchParams(window.location.search).get("aba")) setSelectedTab("pedidos");
     });
   }, [user?.id]);
 
@@ -105,12 +115,20 @@ export default function ContaPage() {
               >
                 <span className="relative">
                   <Icon className="text-lg shrink-0" />
-                  {tab === "pedidos" && activeOrders > 0 && (
+                  {tab === "pedidos" && activeOrders > 0 && unread === 0 && (
                     <span
                       aria-label={`${activeOrders} em andamento`}
                       className="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-verde px-1 text-[10px] font-bold text-white"
                     >
                       {activeOrders}
+                    </span>
+                  )}
+                  {tab === "pedidos" && unread > 0 && (
+                    <span
+                      aria-label={`${unread} mensagens não lidas`}
+                      className="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-bite px-1 text-[10px] font-bold text-white"
+                    >
+                      {unread}
                     </span>
                   )}
                 </span>
@@ -129,7 +147,7 @@ export default function ContaPage() {
               <div className="pt-2">
                 <h2 className="mb-4 font-semibold">{current.label}</h2>
                 {selectedTab === "pedidos" && (
-                  <OrdersHistory onActiveCount={setActiveOrders} />
+                  <OrdersHistory onActiveCount={setActiveOrders} onUnread={setUnread} />
                 )}
                 {selectedTab === "dados" && <PersonalInfo />}
                 {selectedTab === "fidelidades" && <LoyaltyCards />}

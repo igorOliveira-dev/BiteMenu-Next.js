@@ -68,7 +68,8 @@ export default function SignIn() {
         return;
       }
       // link do pedido no WhatsApp: dono e equipe também vão pra ele (a página leva ao pedido no painel)
-      if (next.startsWith("/pedido/")) {
+      // e quem saiu do cardápio para finalizar um pedido volta pra lá
+      if (next.startsWith("/pedido/") || /^\/menu\/.*[?&]finalizar=/.test(next)) {
         router.push(next);
         return;
       }

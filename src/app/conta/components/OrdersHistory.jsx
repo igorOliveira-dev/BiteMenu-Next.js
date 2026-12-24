@@ -14,6 +14,8 @@ import {
   serviceLabels,
 } from "@/app/menu/[slug]/components/MyOrdersModal";
 import { SkeletonList } from "@/components/Skeleton";
+import OrderChat from "@/components/OrderChat";
+import useOrderChats from "@/hooks/useOrderChats";
 
 const PAGE = 20;
 const POLL_MS = 15000;
@@ -115,10 +117,19 @@ const HISTORY_STATUS = {
   closed: "Encerrado",
 };
 
+// chat (tasks/chat): pedido em aberto, finalizado feito há até 7 dias ou com conversa ainda guardada
+const CHAT_MS = 7 * 24 * 60 * 60 * 1000;
+const canStartChat = (o) =>
+  !!o.status &&
+  o.status !== "closed" &&
+  (o.status !== "finalized" || Date.now() - new Date(o.createdAt).getTime() < CHAT_MS);
+
 // Pedidos da conta: em aberto (orders.customer_id, tasks/descobrir/orders-customer.sql), finalizados (sales.customer_id)
 // e comprovantes deste aparelho que não estão no banco: pedidos antigos e os de cardápio "só WhatsApp"
-export default function OrdersHistory({ onActiveCount }) {
+export default function OrdersHistory({ onActiveCount, onUnread }) {
   const { user } = useUser();
+  const { chats, reload: reloadChats } = useOrderChats("customer_id", user?.id);
+  const [chatMenus, setChatMenus] = useState({}); // menuId -> chat ativado
   const [openOrders, setOpenOrders] = useState(null);
   const [deletedOrders, setDeletedOrders] = useState([]);
   const [sales, setSales] = useState([]);
@@ -239,6 +250,30 @@ export default function OrdersHistory({ onActiveCount }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [history, active]);
 
+  // quais desses cardápios têm chat; consulta à parte: sem a coluna, os pedidos continuam aparecendo
+  useEffect(() => {
+    if (!history) return;
+    const missing = [...new Set([...active, ...history].map((r) => r.menuId))].filter((id) => id && !(id in chatMenus));
+    if (missing.length === 0) return;
+    supabase
+      .from("menus")
+      .select("id, chat_enabled")
+      .in("id", missing)
+      .then(({ data }) =>
+        setChatMenus((prev) => ({
+          ...prev,
+          ...Object.fromEntries(missing.map((id) => [id, false])),
+          ...Object.fromEntries((data || []).map((m) => [m.id, m.chat_enabled === true])),
+        })),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history, active]);
+
+  const unread = Object.values(chats).reduce((sum, c) => sum + c.customer_unread, 0);
+  useEffect(() => {
+    onUnread?.(unread);
+  }, [unread, onUnread]);
+
   // leva até o pedido do link assim que ele aparece na tela
   useEffect(() => {
     if (!highlight || !history) return;
@@ -253,6 +288,17 @@ export default function OrdersHistory({ onActiveCount }) {
     slug: r.menuSlug || menus[r.menuId]?.slug,
     title: r.menuTitle || menus[r.menuId]?.title || "Cardápio",
   });
+  const chatButton = (o) =>
+    o.orderId && chatMenus[o.menuId] && (chats[o.orderId] || canStartChat(o)) ? (
+      <OrderChat
+        orderId={o.orderId}
+        side="customer"
+        title={menuOf(o).title}
+        unread={chats[o.orderId]?.customer_unread}
+        onRead={reloadChats}
+        className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-brand-line px-4 py-2 text-sm font-semibold transition hover-bg-translucid"
+      />
+    ) : null;
   const highlighted = (r) =>
     highlight && r.orderId === highlight
       ? "ring-2 ring-brand-red ring-offset-2 ring-offset-[var(--background)]"
@@ -278,6 +324,7 @@ export default function OrdersHistory({ onActiveCount }) {
               order={o}
               menu={menuOf(o)}
               className={highlighted(o)}
+              chat={chatButton(o)}
             />
           ))}
         </section>
@@ -318,6 +365,7 @@ export default function OrdersHistory({ onActiveCount }) {
                     </span>
                   )}
                 </OrderDetails>
+                {chatButton(r)}
               </div>
             );
           })
@@ -340,7 +388,7 @@ export default function OrdersHistory({ onActiveCount }) {
   );
 }
 
-function ActiveOrder({ order, menu, className }) {
+function ActiveOrder({ order, menu, className, chat }) {
   const track = TRACK[order.service === "delivery" ? "delivery" : "other"];
   const step = track.at[order.status] ?? 0;
   const [title, subtitle] = headline(order);
@@ -405,6 +453,8 @@ function ActiveOrder({ order, menu, className }) {
         </ol>
 
         <OrderDetails order={order} />
+
+        {chat}
 
         {menu.slug && (
           <MenuTitle slug={menu.slug} title={`Ver cardápio de ${menu.title}`} small />

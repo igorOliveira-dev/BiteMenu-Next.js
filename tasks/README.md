@@ -19,6 +19,7 @@ Planos, tarefas e SQL manual do Supabase, separados por funcionalidade. O SQL da
 | `layout-personalizado/` | Layout do cardápio montado por blocos, com HTML/CSS por IA e painel (Enterprise; só admin por enquanto): plano, tarefas e SQL (`layout-personalizado.sql`) |
 | `linktree/` | Linktree do estabelecimento (`/links/[slug]`, aba Links, opção no Descobrir; só admin por enquanto): plano, tarefas, resumo e SQL (`linktree.sql`, rodar antes do deploy) |
 | `insights-ia/` | Insights com IA no Dashboard de vendas completo (sugestões para vender mais; Enterprise e admin): plano e tarefas (sem SQL) |
+| `chat/` | Chat de cada pedido entre estabelecimento e cliente (apagado após 7 dias sem mensagens) e opção de exigir conta para finalizar o pedido: resumo e SQL (`chat.sql` e depois `chat-pedidos.sql`, rodar antes do deploy) |
 | `acompanhar-pedido/` | Cliente acompanha o pedido em `/conta` e link `/pedido/<id>` na mensagem do WhatsApp: SQL (`acompanhar-pedido.sql`); pedido excluído pelo dono continua no histórico do cliente (`pedidos-excluidos.sql`, rodar antes do deploy) |
 | `seguranca/` | Auditoria, funções e policies de segurança (`security-0` a `security-2`, nessa ordem) |
 | `sql/` | SQL avulso de funcionalidades sem plano aqui: exclusão de conta, lembrete de boleto, NFS-e, resumo de pedidos, remarketing, tempo de entrega |

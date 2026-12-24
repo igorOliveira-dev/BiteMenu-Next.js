@@ -277,6 +277,133 @@ Com o agendamento ligado, aparece a aba [[Agenda]] (no computador). Ela mostra u
 O horário agendado também aparece no pedido, na mensagem do WhatsApp e na impressão.
 `,
   },
+  {
+    slug: "chat-com-clientes",
+    title: "Chat com clientes",
+    summary: "Converse com o cliente sobre cada pedido, direto pelo pedido, e escolha se o caixa também pode responder.",
+    category: "pedidos",
+    audience: "estabelecimento",
+    plan: null,
+    position: 8,
+    keywords: "chat, conversa, mensagem, falar com cliente, responder cliente, atendimento, ativar chat, chat no caixa, chat do pedido, botão conversar, mensagens não lidas, conversa sumiu, conversa apagada",
+    sources: ["src/app/dashboard/tabs/Chat.jsx", "src/app/dashboard/tabs/Orders.jsx", "src/components/OrderChat.jsx", "src/components/ChatThread.jsx", "src/app/dashboard/tabs/ConfigMenu.jsx", "src/app/dashboard/tabs/Team.jsx", "src/app/equipe/page.jsx", "src/lib/chat.js"],
+    body: `
+Com o chat, você e o cliente conversam sobre um pedido sem sair do Bite Menu: avisar que um item acabou, confirmar o endereço, tirar uma dúvida. Cada pedido tem a própria conversa. O chat começa desligado e está disponível em todos os planos.
+
+## Ativar o chat
+
+1. Abra [[Configurar cardápio]] › **Atendimento ao cliente**.
+2. Em **Chat do Bite Menu**, marque **Ativado**.
+3. Clique em [[Salvar tudo]] e confirme.
+
+![Seção Atendimento ao cliente](/docs-img/config-atendimento.png)
+
+Os pedidos feitos com conta ganham o botão [[Conversar]], para você e para o cliente, e o painel ganha a aba [[Chat]]. No cardápio nada muda: a conversa só existe depois do pedido.
+
+## Conversar pelo pedido
+
+1. Abra a aba [[Pedidos]] e encontre o pedido.
+2. Toque em [[Conversar]]. Um número vermelho no botão mostra as mensagens que você ainda não leu.
+3. Escreva a mensagem e envie.
+
+![Conversa aberta a partir do pedido](/docs-img/chat-pedido.png)
+
+Você ou o cliente podem começar. O cliente lê e responde em [bitemenu.com.br/conta](/conta), aba **Meus pedidos**, no próprio pedido.
+
+> [!atencao] O cliente não recebe notificação no celular nem e-mail. Para algo urgente, use o WhatsApp ou o telefone do pedido.
+
+## Ver todas as conversas
+
+A aba [[Chat]] reúne as conversas de todos os pedidos, com o número do pedido e o nome do cliente. É por ela que você continua a conversa de um pedido já finalizado, que saiu da aba [[Pedidos]]. No celular, ela fica em [[Mais opções]], o último botão da barra de baixo.
+
+![Aba Chat com as conversas dos pedidos](/docs-img/chat.png)
+
+Quando chega mensagem e você está em outra aba do painel, aparece o aviso **Nova mensagem no chat!**. Ele toca um som se o **Som de novos pedidos** estiver ligado em [[Configurar pedidos]].
+
+## Quais pedidos têm chat
+
+O pedido precisa estar ligado à [conta do cliente](/docs/conta-de-cliente). Por isso, não têm chat:
+
+- pedidos feitos sem entrar na conta e pedidos de balcão;
+- pedidos pagos com Pix online;
+- pedidos de cardápios que recebem só pelo WhatsApp.
+
+> [!dica] Para que mais pedidos tenham chat, [exija a conta para finalizar](/docs/conta-obrigatoria).
+
+## Deixar o caixa responder
+
+1. Abra [[Conta]] › [[Equipe]].
+2. Confira se a **Tela do caixa** está ligada.
+3. Ligue **Chat no caixa**.
+
+Os logins de caixa ganham o botão [[Conversar]] nos pedidos e a aba [[Chat]]. A opção vale para todos os caixas; cozinha e entregador não veem o chat. O cliente vê as respostas em nome do estabelecimento, sem o nome de quem respondeu.
+
+Quando o caixa abre uma conversa, ela também fica lida para você. Para tirar o acesso, desligue a opção.
+
+> [!plano] Os logins da equipe, incluindo o chat no caixa, pedem o plano Business. Veja [Logins da equipe](/docs/equipe).
+
+## Quando as conversas são apagadas
+
+Cada conversa é apagada sozinha depois de **7 dias sem mensagens**. Uma mensagem nova, sua ou do cliente, reinicia o prazo.
+
+> [!atencao] Conversas apagadas não podem ser recuperadas. Anote fora do chat o que precisar guardar.
+
+## Desativar o chat
+
+Em **Atendimento ao cliente**, marque **Desativado** e salve. O botão sai dos pedidos e as conversas deixam de aparecer para você e para o cliente. Se você reativar antes dos 7 dias, elas voltam.
+
+## Problemas comuns
+
+- **Um pedido não tem o botão Conversar**: confira se você salvou a opção e veja [quais pedidos têm chat](#quais-pedidos-tem-chat).
+- **Aparece “Este pedido não aceita mais mensagens”**: o pedido foi excluído ou finalizado há muito tempo. Uma conversa nova só pode começar até 7 dias depois da data do pedido.
+- **O caixa não vê o chat**: precisam estar ligados o chat, a **Tela do caixa** e o **Chat no caixa**.
+- **Uma conversa sumiu**: ela passou 7 dias sem mensagens.
+`,
+  },
+  {
+    slug: "conta-obrigatoria",
+    title: "Exigir conta para finalizar o pedido",
+    summary: "Escolha se qualquer pessoa pode pedir ou se o cliente precisa entrar na conta do Bite Menu antes de finalizar.",
+    category: "pedidos",
+    audience: "estabelecimento",
+    plan: null,
+    position: 9,
+    keywords: "exigir conta, conta obrigatória, login obrigatório, login para pedir, cadastro do cliente, pedido falso, trote, cliente sem conta, identificar cliente",
+    sources: ["src/app/dashboard/tabs/ConfigMenu.jsx", "src/app/menu/[slug]/components/CartDrawer.jsx", "src/app/login/page.jsx"],
+    body: `
+Por padrão, qualquer pessoa faz pedidos no seu cardápio sem se cadastrar. Se preferir, você pode exigir que o cliente tenha uma conta no Bite Menu, que é grátis. Disponível em todos os planos.
+
+## Ativar
+
+1. Abra [[Configurar cardápio]] › **Atendimento ao cliente**.
+2. Em **Conta do cliente para finalizar o pedido**, marque **Obrigatória**.
+3. Clique em [[Salvar tudo]] e confirme.
+
+![Opções de chat e de conta do cliente](/docs-img/config-atendimento.png)
+
+## O que muda para o cliente
+
+1. Ele vê o cardápio e monta o carrinho normalmente, sem entrar.
+2. Ao tocar em [[Continuar compra]], vai para o login. Quem ainda não tem conta toca em **Registre-se**.
+3. Depois de entrar, volta ao cardápio com o carrinho guardado e a compra aberta para terminar.
+
+Quem já está na conta não percebe diferença.
+
+## Onde a conta não é exigida
+
+- **Pedidos de balcão**, lançados por você ou pela equipe ([veja como](/docs/pedido-balcao)).
+- **Pedidos com comanda**, já que o tablet da mesa pode ser usado por várias pessoas ([veja como](/docs/comandas)).
+
+Nas [mesas com QR Code](/docs/mesas) sem comanda, a conta é exigida.
+
+## Vale a pena?
+
+- **Vantagens**: você pode [conversar com o cliente](/docs/chat-com-clientes) sobre o pedido, ele fica no histórico do cliente, os dados dele vêm preenchidos nas próximas compras e as compras contam para a [fidelidade](/docs/fidelidade).
+- **Cuidado**: é uma etapa a mais para quem pede pela primeira vez, e alguns clientes podem desistir.
+
+> [!dica] Teste em uma janela anônima: coloque um item no carrinho e toque em [[Continuar compra]].
+`,
+  },
 ];
 
 export default docs;

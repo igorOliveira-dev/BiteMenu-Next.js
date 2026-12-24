@@ -92,6 +92,8 @@ O painel (dashboard) é onde você administra tudo. Ele abre em [bitemenu.com.br
 - [[Mesas]]: mesas com QR Code próprio e, no plano Business, as comandas (troque entre as duas no topo da aba).
 - [[Conta]]: seus dados, plano atual, equipe e saída da conta.
 
+Com o [chat](/docs/chat-com-clientes) ativado, aparece também a aba [[Chat]] (no celular, no menu [[Mais opções]]).
+
 Recursos de planos maiores (como Agenda) aparecem como abas extras quando liberados. Em [[Documentação]] e [[Suporte]] você chega a esta central de ajuda e ao nosso atendimento.
 
 ## A aba Cardápio

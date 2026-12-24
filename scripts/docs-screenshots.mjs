@@ -126,6 +126,28 @@ const SHOTS = {
   },
   "config-basico": { who: "owner", shot: (p) => configSection(p, "basico") },
   "config-servicos": { who: "owner", shot: (p) => configSection(p, "servicos") },
+  // chat e conta obrigatória: a conta de exemplo precisa das opções ativadas e de um pedido feito com conta, com conversa
+  "config-atendimento": { who: "owner", shot: (p) => configSection(p, "atendimento") },
+  chat: {
+    who: "owner",
+    shot: async (p) => {
+      await dash(p, "chat");
+      const c = p.locator("main li button").first();
+      if (!(await c.count())) return false;
+      await c.click();
+      await W(p, 1500);
+    },
+  },
+  "chat-pedido": {
+    who: "owner",
+    shot: async (p) => {
+      await dash(p, "orders");
+      const b = p.getByRole("button", { name: /^Conversar sobre o pedido/ }).first();
+      if (!(await b.count())) return false;
+      await b.click();
+      await W(p, 1500);
+    },
+  },
   "config-pagamentos": { who: "owner", shot: (p) => configSection(p, "pagamentos") },
   "config-aparencia": { who: "owner", shot: (p) => configSection(p, "aparencia") },
   "config-horarios": { who: "owner", shot: (p) => configSection(p, "horarios") },
@@ -237,6 +259,18 @@ const SHOTS = {
   },
 
   "cel-cardapio": { who: "public", mobile: true, shot: menuPage },
+  "cel-chat": {
+    who: "customer",
+    mobile: true,
+    shot: async (p) => {
+      await p.goto(`${BASE}/conta?aba=pedidos`, { waitUntil: "networkidle" });
+      await W(p, 3000);
+      const b = p.getByRole("button", { name: /^Conversar sobre o pedido/ }).first();
+      if (!(await b.count())) return false;
+      await b.click();
+      await W(p, 1500);
+    },
+  },
   "cel-item": {
     who: "public",
     mobile: true,

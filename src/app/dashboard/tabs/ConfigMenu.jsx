@@ -12,6 +12,7 @@ import {
   FaTruck,
   FaCreditCard,
   FaClock,
+  FaComments,
   FaTrash,
   FaPlus,
   FaCheck,
@@ -116,6 +117,7 @@ const paymentOptions = [
 const SECTION_SEARCH = {
   basico: "informações básicas nome do estabelecimento descrição endereço cep localização mapa link do cardápio url endereço do site moeda aparecer em descobrir busca de restaurantes no descobrir",
   servicos: `serviços agendamento agendar agenda antecedência entrega delivery frete taxa fixa bairro raio km distância valor mínimo de pedido ${serviceOptions.map((o) => o.label).join(" ")}`,
+  atendimento: "atendimento ao cliente chat conversa mensagens exigir conta login cadastro do cliente para finalizar pedido",
   pagamentos: `pagamentos formas de pagamento chave pix cartão ${paymentOptions.map((o) => o.label).join(" ")}`,
   aparencia: "aparência cores cor do fundo cor do título cor dos detalhes paleta estilo do menu layout padrão lista grade visual",
   horarios: "horários horário de funcionamento abertura fechamento abrir fechar dias da semana fuso horário",
@@ -673,6 +675,7 @@ const ConfigMenu = (props) => {
   const sectionRefs = {
     basico: useRef(null),
     servicos: useRef(null),
+    atendimento: useRef(null),
     pagamentos: useRef(null),
     aparencia: useRef(null),
     horarios: useRef(null),
@@ -1159,6 +1162,10 @@ const ConfigMenu = (props) => {
     return parts.join(" · ");
   })();
 
+  const chatEnabled = externalState?.chatEnabled === true;
+  const requireAccount = externalState?.requireAccount === true;
+  const atendimentoSummary = `${chatEnabled ? "Chat ativado" : "Chat desativado"} · ${requireAccount ? "conta obrigatória" : "conta opcional"}`;
+
   const pagamentosSummary = (() => {
     const count = selectedPayments?.length || 0;
     return `${count} forma${count === 1 ? "" : "s"} de pagamento`;
@@ -1541,6 +1548,35 @@ const ConfigMenu = (props) => {
             </Field>
           </div>
         </SectionCard>
+
+        {usingExternal && (
+          <SectionCard
+            id="atendimento"
+            sectionRef={sectionRefs.atendimento}
+            icon={<FaComments />}
+            title="Atendimento ao cliente"
+            summary={atendimentoSummary}
+            open={openSection === "atendimento"}
+            onToggle={() => toggleSection("atendimento")}
+            hidden={isHidden("atendimento")}
+          >
+            <div className="grid gap-5">
+              <Field label="Chat do Bite Menu" hint="Você e o cliente conversam sobre cada pedido: ele em Meus pedidos, você na aba Pedidos ou Chat. Só para pedidos feitos com conta.">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <OptionCard selected={!chatEnabled} title="Desativado" description="Os pedidos não têm conversa." onClick={() => externalSetState((p) => ({ ...p, chatEnabled: false }))} />
+                  <OptionCard selected={chatEnabled} title="Ativado" description="Cada conversa é apagada após 7 dias sem mensagens." onClick={() => externalSetState((p) => ({ ...p, chatEnabled: true }))} />
+                </div>
+              </Field>
+
+              <Field label="Conta do cliente para finalizar o pedido" hint="Não vale para pedidos de balcão nem com comanda.">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <OptionCard selected={!requireAccount} title="Opcional" description="Qualquer pessoa finaliza o pedido." onClick={() => externalSetState((p) => ({ ...p, requireAccount: false }))} />
+                  <OptionCard selected={requireAccount} title="Obrigatória" description="Quem não entrou vai para o login e volta ao pedido." onClick={() => externalSetState((p) => ({ ...p, requireAccount: true }))} />
+                </div>
+              </Field>
+            </div>
+          </SectionCard>
+        )}
 
         <SectionCard
           id="pagamentos"

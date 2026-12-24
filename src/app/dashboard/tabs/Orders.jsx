@@ -30,6 +30,8 @@ import {
   FaChair,
   } from "react-icons/fa";
 import GenericModal from "@/components/GenericModal";
+import OrderChat from "@/components/OrderChat";
+import useOrderChats from "@/hooks/useOrderChats";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import OrdersFilter from "./components/orders/OrdersFilter";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
@@ -155,10 +157,13 @@ const Orders = ({
   reloadTrigger,
   setOrderQuantityChangeTrigger,
   staff = false, // login da equipe (caixa): só os pedidos, sem as configurações do cardápio
+  chatEnabled = false, // chat ativado e, no caixa, liberado pelo dono (tasks/chat)
+  onChatRead,
   openOrderId = "", // id do pedido vindo da Agenda: a aba já abre com os detalhes dele
 }) => {
   const { menu, loading } = useMenu();
   const { profile, loadingProfile } = useUser();
+  const { chats, reload: reloadChats } = useOrderChats("menu_id", menu?.id, chatEnabled);
   const customAlert = useAlert();
   const [printUpsell, setPrintUpsell] = useState(false);
   // plano do estabelecimento: o caixa não tem profile, mas só entra com o Business do dono ativo
@@ -1304,7 +1309,21 @@ const Orders = ({
 
                       {/* ações */}
                       <div className="flex flex-col-reverse gap-2 border-t border-translucid p-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          {/* pedido feito sem conta não tem com quem conversar */}
+                          {chatEnabled && order.customer_id && (
+                            <OrderChat
+                              orderId={order.id}
+                              side="store"
+                              title={`Pedido Nº ${order.order_number ?? "—"}${order.costumer_name ? ` · ${order.costumer_name}` : ""}`}
+                              unread={chats[order.id]?.store_unread}
+                              onRead={() => {
+                                reloadChats();
+                                onChatRead?.();
+                              }}
+                              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-translucid bg-[var(--translucid)] px-3 py-2 text-sm font-medium transition hover:opacity-80"
+                            />
+                          )}
                           <button
                             onClick={() => openOrderModal(order)}
                             className="flex-1 cursor-pointer rounded-xl border border-translucid bg-[var(--translucid)] px-3 py-2 text-sm font-medium transition hover:opacity-80 sm:flex-none"

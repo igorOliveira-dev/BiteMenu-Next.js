@@ -1,6 +1,6 @@
 // src/components/components/CartDrawer.jsx
 "use client";
-import React, { Suspense, useEffect, useState, useRef, useMemo } from "react";
+import React, { Suspense, useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   FaChevronLeft,
@@ -24,6 +24,7 @@ import "react-phone-input-2/lib/style.css";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { supabase } from "@/lib/supabaseClient";
 import { getStoreState } from "@/lib/queries/menus";
+import { isAccountRequired } from "@/lib/chat";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { useAlert } from "@/providers/AlertProvider";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -770,6 +771,16 @@ function CartDrawerContent({
     return `/menu/${menu?.slug}${qs ? `?${qs}` : ""}`;
   };
 
+  // Conta exigida pelo dono (Configurações > Atendimento ao cliente) e ninguém logado. Lido do banco porque o cardápio
+  // é cacheado. Balcão (dono/equipe logados) e comanda (tablet compartilhado da mesa) ficam de fora.
+  // ponytail: valida só no navegador, como cupom e fidelidade
+  const needsAccount = async () => {
+    if (counterMode || comandaMode) return false;
+    const { data } = await supabase.auth.getSession();
+    if (data?.session) return false;
+    return isAccountRequired(menu.id);
+  };
+
   // "Continuar compra": confere loja aberta e mínimos e abre a finalização. Também chamado pelo atendente IA (checkoutSignal).
   const continuePurchase = async () => {
     // controle manual vale mais que o horário: confere o estado atual no banco
@@ -809,6 +820,13 @@ function CartDrawerContent({
       }
     }
 
+    // o carrinho fica salvo no aparelho; na volta, ?finalizar= reabre a compra
+    if (await needsAccount()) {
+      customAlert("Entre na sua conta ou crie uma para finalizar o pedido. Seu carrinho fica guardado.", "info", { duration: 6000 });
+      router.push(`/login?tipo=cliente&next=${encodeURIComponent(menuReturnPath("1"))}`);
+      return;
+    }
+
     setIsPurchaseModalOpen(true);
   };
 
@@ -827,10 +845,13 @@ function CartDrawerContent({
     onOpen?.();
     // ponytail: só o horário (isOpen) é conferido aqui; o "Continuar compra" também lê o controle manual e o mínimo
     if (!isOpen) return;
-    if (availableServiceOptions.some((option) => option.id === resumeService)) {
-      setSelectedService(resumeService);
-    }
-    setIsPurchaseModalOpen(true);
+    needsAccount().then((blocked) => {
+      if (blocked) return; // voltou sem entrar: o "Continuar compra" pede a conta de novo
+      if (availableServiceOptions.some((option) => option.id === resumeService)) {
+        setSelectedService(resumeService);
+      }
+      setIsPurchaseModalOpen(true);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeService, cart.raw.hydrated, menu?.id]);
   // ────────────────────────────────────────────────────────────────────────
@@ -920,6 +941,21 @@ function CartDrawerContent({
       delete body.dataset.scrollY;
     }
   }, [open]);
+
+  // saiu do cardápio com o carrinho aberto (ex.: login para finalizar): solta a trava, senão a próxima página
+  // herda o body fixo e deslocado e aparece rolada
+  useLayoutEffect(
+    () => () => {
+      const body = document.body;
+      document.documentElement.style.overscrollBehavior = "";
+      body.style.overscrollBehavior = "";
+      body.style.position = "";
+      body.style.top = "";
+      body.style.width = "";
+      delete body.dataset.scrollY;
+    },
+    [],
+  );
 
   // Ler dados no local storage (no balcão não: os dados são de cada cliente atendido)
   useEffect(() => {

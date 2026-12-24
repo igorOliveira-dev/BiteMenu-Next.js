@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaSignOutAlt } from "react-icons/fa";
+import { FaComments, FaReceipt, FaSignOutAlt } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
 import { countVisibleOrders } from "@/lib/queries/orders";
 import { getStaff, STAFF_ROLES } from "@/lib/staff";
@@ -12,10 +12,12 @@ import { SkeletonList } from "@/components/Skeleton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useAlert } from "@/providers/AlertProvider";
 import Orders from "@/app/dashboard/tabs/Orders";
+import Chat from "@/app/dashboard/tabs/Chat";
+import { countUnread } from "@/lib/chat";
 import Kitchen from "./Kitchen";
 import Delivery from "./Delivery";
 
-// Tela dos logins da equipe: caixa vê a aba Pedidos, cozinha a fila de preparo, entregador as entregas
+// Tela dos logins da equipe: caixa vê a aba Pedidos (e o Chat, se o dono liberar em Conta > Equipe), cozinha a fila de preparo, entregador as entregas
 export default function EquipePage() {
   const router = useRouter();
   const customAlert = useAlert();
@@ -57,6 +59,49 @@ export default function EquipePage() {
     const interval = setInterval(check, 30000);
     return () => clearInterval(interval);
   }, [menu?.id, staff]);
+
+  // Chat do caixa: a permissão é relida a cada 30s, para o dono ligar ou desligar sem o caixa recarregar a página
+  const isCashier = staff?.role === "caixa";
+  const [chatAllowed, setChatAllowed] = useState(false);
+  const [view, setView] = useState("orders"); // "orders" | "chat"
+  const [chatUnread, setChatUnread] = useState(0);
+  const chatUnreadRef = useRef(null); // null = ainda não checou
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+
+  const checkChat = async () => {
+    const { data, error } = await supabase
+      .from("menus")
+      .select("chat_enabled, cashier_chat_enabled")
+      .eq("id", menu.id)
+      .maybeSingle();
+    if (error) return console.warn("[chat] permissão indisponível:", error.message);
+    const allowed = !!data?.chat_enabled && !!data?.cashier_chat_enabled;
+    setChatAllowed(allowed);
+    if (!allowed) {
+      chatUnreadRef.current = null;
+      setChatUnread(0);
+      return setView("orders");
+    }
+
+    const total = await countUnread("store", "menu_id", menu.id);
+    if (chatUnreadRef.current !== null && total > chatUnreadRef.current && viewRef.current !== "chat") {
+      customAlert("Nova mensagem no chat!", "success");
+      if (menu.sound_new_order) new Audio("/sounds/new-order.wav").play().catch(() => {});
+    }
+    chatUnreadRef.current = total;
+    setChatUnread(total);
+  };
+
+  useEffect(() => {
+    if (!menu?.id || !isCashier) return;
+    checkChat();
+    const interval = setInterval(checkChat, 30000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menu?.id, isCashier]);
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -105,7 +150,45 @@ export default function EquipePage() {
         ) : staff.role === "entregador" ? (
           <Delivery menu={menu} reloadTrigger={reloadTrigger} courierId={user.id} />
         ) : (
-          <Orders staff reloadTrigger={reloadTrigger} setOrderQuantityChangeTrigger={() => {}} />
+          <>
+            {chatAllowed && (
+              <div className="px-4 pb-2">
+                <div className="inline-flex gap-1 rounded-full border border-translucid p-1 text-sm">
+                  {[
+                    ["orders", "Pedidos", FaReceipt],
+                    ["chat", "Chat", FaComments],
+                  ].map(([key, label, Icon]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setView(key)}
+                      aria-pressed={view === key}
+                      className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 font-semibold transition ${
+                        view === key ? "bg-brand-select text-white" : "color-gray hover:opacity-80"
+                      }`}
+                    >
+                      <Icon /> {label}
+                      {key === "chat" && chatUnread > 0 && (
+                        <span
+                          aria-label={`${chatUnread} não lidas`}
+                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bite px-1 text-[11px] font-bold text-white"
+                        >
+                          {chatUnread}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {chatAllowed && view === "chat" ? (
+              <div className="mx-auto w-full max-w-[1100px]">
+                <Chat onRead={checkChat} />
+              </div>
+            ) : (
+              <Orders staff chatEnabled={chatAllowed} onChatRead={checkChat} reloadTrigger={reloadTrigger} setOrderQuantityChangeTrigger={() => {}} />
+            )}
+          </>
         )}
       </main>
     </>

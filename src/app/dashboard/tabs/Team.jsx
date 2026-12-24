@@ -33,6 +33,11 @@ const fieldClass = "w-full p-2 rounded-xl bg-translucid border border-[var(--tra
 const SCREENS = [
   { field: "cashier_enabled", label: "Tela do caixa", desc: "Logins de caixa acessam os pedidos" },
   {
+    field: "cashier_chat_enabled",
+    label: "Chat no caixa",
+    desc: "Logins de caixa leem e respondem o chat com clientes. Precisa da tela do caixa e do chat ativados (Configurações do cardápio › Atendimento ao cliente)",
+  },
+  {
     field: "kitchen_enabled",
     label: "Tela da cozinha",
     desc: "Logins de cozinha acessam a fila de preparo; nos Pedidos aparecem as etapas e o atalho da tela",
@@ -70,10 +75,10 @@ const Team = ({ setSelectedTab }) => {
     const { error } = await updateMenuById(supabase, menu.id, { [field]: value });
     if (error) {
       setScreens((prev) => ({ ...prev, [field]: !value }));
-      return customAlert("Erro ao atualizar a tela.", "error");
+      return customAlert("Erro ao atualizar o acesso.", "error");
     }
     updateCachedMenu({ [field]: value });
-    customAlert(value ? "Tela ativada!" : "Tela desativada.", "success");
+    customAlert(value ? "Acesso ativado!" : "Acesso desativado.", "success");
   };
 
   useEffect(() => {
@@ -141,7 +146,7 @@ const Team = ({ setSelectedTab }) => {
         <h2 className="ml-2 font-semibold">Equipe</h2>
       </div>
       <p className="text-sm color-gray mb-4">
-        Crie logins para seus funcionários. O <strong>caixa</strong> vê e gerencia os pedidos; a <strong>cozinha</strong>{" "}
+        Crie logins para seus funcionários. O <strong>caixa</strong> vê e gerencia os pedidos e, se você ativar, o chat; a <strong>cozinha</strong>{" "}
         vê a fila de preparo e marca os pedidos como prontos; o <strong>entregador</strong> vê as entregas com endereço
         e marca a saída e a entrega. Nenhum deles acessa cardápio, vendas ou plano. Eles entram em
         bitemenu.com.br/login com o usuário e a senha que você definir.
