@@ -56,6 +56,12 @@ const fromSale = (s) => ({
   isPaid: true,
 });
 
+// pedido que o dono excluiu do painel: o banco guarda uma cópia para o cliente (tasks/acompanhar-pedido/pedidos-excluidos.sql)
+const fromDeleted = (d) => ({
+  ...fromOrder({ ...d.data, id: d.id, menu_id: d.menu_id, created_at: d.created_at }),
+  status: "closed",
+});
+
 // agendado conta a partir da data marcada (pode ser dias depois do pedido)
 const isActive = (o) =>
   o.status !== "delivered" &&
@@ -106,6 +112,7 @@ const headline = (o) => {
 const HISTORY_STATUS = {
   finalized: "Finalizado",
   delivered: "Entregue",
+  closed: "Encerrado",
 };
 
 // Pedidos da conta: em aberto (orders.customer_id, tasks/descobrir/orders-customer.sql), finalizados (sales.customer_id)
@@ -113,6 +120,7 @@ const HISTORY_STATUS = {
 export default function OrdersHistory({ onActiveCount }) {
   const { user } = useUser();
   const [openOrders, setOpenOrders] = useState(null);
+  const [deletedOrders, setDeletedOrders] = useState([]);
   const [sales, setSales] = useState([]);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -130,6 +138,17 @@ export default function OrdersHistory({ onActiveCount }) {
     // sem o SQL (ou sem rede) fica só o que está no aparelho
     if (error) console.warn("[pedidos] em aberto indisponíveis:", error.message);
     setOpenOrders((data || []).map(fromOrder));
+  };
+
+  const loadDeleted = async () => {
+    const { data, error } = await supabase
+      .from("customer_deleted_orders")
+      .select("id, menu_id, created_at, data")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) console.warn("[pedidos] excluídos indisponíveis:", error.message);
+    else setDeletedOrders(data.map(fromDeleted));
   };
 
   const loadSales = async (from) => {
@@ -159,6 +178,13 @@ export default function OrdersHistory({ onActiveCount }) {
     if (openOrders) onActiveCount?.(active.length);
   }, [openOrders, active.length, onActiveCount]);
 
+  // fora do polling: só ao abrir (depois dos abertos) e quando muda a quantidade em andamento (o dono pode ter excluído um)
+  const openLoaded = !!openOrders;
+  useEffect(() => {
+    if (user?.id && openLoaded) loadDeleted();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, openLoaded, active.length]);
+
   // ponytail: polling (orders não está no Realtime); só com pedido em andamento e a aba visível
   useEffect(() => {
     if (active.length === 0) return;
@@ -171,7 +197,10 @@ export default function OrdersHistory({ onActiveCount }) {
 
   const history = useMemo(() => {
     if (!openOrders) return null;
-    const db = [...openOrders.filter((o) => !isActive(o)), ...sales];
+    const deleted = deletedOrders.filter(
+      (d) => ![...openOrders, ...sales].some((o) => sameOrder(o, d)),
+    );
+    const db = [...openOrders.filter((o) => !isActive(o)), ...sales, ...deleted];
     // com mais vendas no banco, o comprovante mais antigo que a página pode ser um pedido ainda não carregado
     const oldest = hasMore && sales.length ? new Date(sales.at(-1).createdAt) : null;
     const local = getAllReceipts()
@@ -179,12 +208,12 @@ export default function OrdersHistory({ onActiveCount }) {
       .filter(
         (r) =>
           (!oldest || new Date(r.createdAt) >= oldest) &&
-          ![...openOrders, ...sales].some((o) => sameOrder(o, r)),
+          ![...openOrders, ...sales, ...deleted].some((o) => sameOrder(o, r)),
       );
     return [...db, ...local].sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
     );
-  }, [openOrders, sales, hasMore]);
+  }, [openOrders, deletedOrders, sales, hasMore]);
 
   // nome e slug do cardápio: os pedidos do banco só têm o id
   useEffect(() => {

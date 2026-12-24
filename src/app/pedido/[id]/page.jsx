@@ -23,7 +23,7 @@ export default function PedidoLinkPage({ params }) {
 
   useEffect(() => {
     if (loading || !user || !valid) return;
-    supabase.rpc("open_order_link", { p_order_id: id }).then(({ data, error }) => {
+    supabase.rpc("open_order_link", { p_order_id: id }).then(async ({ data, error }) => {
       if (error) {
         console.warn("[pedido] link:", error.message);
         return setProblem("error");
@@ -34,8 +34,17 @@ export default function PedidoLinkPage({ params }) {
         staff: `/equipe?pedido=${id}`,
         customer: `/conta?aba=pedidos&pedido=${id}`,
       }[data];
-      if (to) router.replace(to);
-      else setProblem(data);
+      if (to) return router.replace(to);
+      // excluído pelo dono: o cliente ainda tem o pedido no histórico (tasks/acompanhar-pedido/pedidos-excluidos.sql)
+      if (data === "not_found") {
+        const { data: kept } = await supabase
+          .from("customer_deleted_orders")
+          .select("id")
+          .eq("id", id)
+          .maybeSingle();
+        if (kept) return router.replace(`/conta?aba=pedidos&pedido=${id}`);
+      }
+      setProblem(data);
     });
   }, [loading, user, valid, id, router]);
 

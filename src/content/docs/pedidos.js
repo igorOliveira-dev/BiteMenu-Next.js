@@ -10,7 +10,7 @@ const docs = [
     audience: "estabelecimento",
     plan: null,
     position: 1,
-    keywords: "aba pedidos, pedido novo, receber pedido, status do pedido, preparando, pronto, saiu para entrega, pago, pendente, finalizar pedido, excluir pedido, filtros, som de pedido, não estou recebendo pedidos",
+    keywords: "aba pedidos, pedido novo, receber pedido, status do pedido, preparando, pronto, saiu para entrega, pago, pendente, finalizar pedido, excluir pedido, excluir todos os pedidos, filtros, som de pedido, não estou recebendo pedidos",
     sources: [ORDERS, "src/app/dashboard/tabs/components/orders/OrdersFilter.jsx", "src/lib/staff.js", "src/app/dashboard/Dashboard.jsx"],
     body: `
 Todo pedido feito no seu cardápio aparece na aba [[Pedidos]]. Quando chega um novo, o painel mostra o aviso **Novo pedido recebido!**, o número da aba sobe e, se ligado, toca um som.
@@ -43,6 +43,10 @@ Todo pedido feito no seu cardápio aparece na aba [[Pedidos]]. Quando chega um n
 ![Detalhes do pedido](/docs-img/pedido-detalhes.png)
 
 Também na barra de cada pedido: o botão de impressora para [imprimir](/docs/imprimir-pedidos) e a lixeira para [[Excluir pedido]] (pedido de teste ou desistência; não vira venda).
+
+Para limpar a lista de uma vez, o dono clica em [[Excluir todos]], no topo da aba, e confirma (o botão [[Confirmar]] só libera depois de 5 segundos). Isso apaga todos os pedidos, mesmo com filtros ativos, incluindo os pagos, os agendados e os de comandas abertas.
+
+> [!atencao] Pedidos excluídos não viram vendas e não podem ser recuperados no painel. O cliente que pediu com conta continua vendo o pedido no histórico dele, como **Encerrado**. Finalize os concluídos antes de usar [[Excluir todos]].
 
 ## Filtros e resumo
 

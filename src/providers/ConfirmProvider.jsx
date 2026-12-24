@@ -10,9 +10,10 @@ export function ConfirmProvider({ children }) {
 
   // Função global que será usada para abrir o modal.
   // Padrão é vermelho (remover, excluir, descartar); { tone: "confirm" } deixa verde pra confirmação positiva.
-  const confirm = (message, { tone } = {}) => {
+  // { delay: 5 } só libera o Confirmar depois de 5 segundos (ações sem volta).
+  const confirm = (message, { tone, delay } = {}) => {
     return new Promise((resolve) => {
-      setOptions({ message, tone, resolve });
+      setOptions({ message, tone, delay, resolve });
     });
   };
 
@@ -29,7 +30,7 @@ export function ConfirmProvider({ children }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      {options && <ConfirmModal message={options.message} tone={options.tone} onConfirm={handleConfirm} onCancel={handleCancel} />}
+      {options && <ConfirmModal message={options.message} tone={options.tone} delay={options.delay} onConfirm={handleConfirm} onCancel={handleCancel} />}
     </ConfirmContext.Provider>
   );
 }

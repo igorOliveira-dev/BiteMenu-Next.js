@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import GenericModal from "./GenericModal";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
 
-export default function ConfirmModal({ message, tone, onConfirm, onCancel }) {
+export default function ConfirmModal({ message, tone, delay = 0, onConfirm, onCancel }) {
+  const [secondsLeft, setSecondsLeft] = useState(delay);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [secondsLeft]);
+
   // Fecha com ESC
   useEffect(() => {
     const handleEsc = (e) => e.key === "Escape" && onCancel();
@@ -28,15 +36,16 @@ export default function ConfirmModal({ message, tone, onConfirm, onCancel }) {
             Cancelar
           </button>
           <button
-            className={
+            className={`${
               tone === "confirm"
                 ? "cursor-pointer rounded-full bg-verde px-[22px] py-3 font-bold text-white transition hover:opacity-90"
                 : "cta-button"
-            }
+            } disabled:pointer-events-none disabled:opacity-50`}
             onClick={onConfirm}
+            disabled={secondsLeft > 0}
             type="button"
           >
-            Confirmar
+            {secondsLeft > 0 ? `Confirmar (${secondsLeft})` : "Confirmar"}
           </button>
         </div>
       </div>

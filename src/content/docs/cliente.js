@@ -132,6 +132,8 @@ Depois do cadastro você volta para o cardápio em que estava. No fim de um pedi
 
 Os pedidos **Em andamento** mostram a etapa atual (recebido, preparando, pronto, saiu para entrega, entregue) e se atualizam sozinhos.
 
+Os anteriores ficam no histórico. Se o estabelecimento remover um pedido do painel dele, você continua vendo esse pedido, como **Encerrado**.
+
 ![Meus pedidos na conta de cliente|celular](/docs-img/cel-conta-cliente.png)
 
 ## Seus dados

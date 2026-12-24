@@ -617,6 +617,48 @@ const Orders = ({
     resetAndFetch();
   };
 
+  // Exclui todos os pedidos visíveis do cardápio, ignorando os filtros da tela
+  const deleteAllOrders = async () => {
+    // sem a tabela que guarda a cópia do cliente (tasks/acompanhar-pedido/pedidos-excluidos.sql), não apaga nada
+    const { error: historyError } = await supabase
+      .from("customer_deleted_orders")
+      .select("id")
+      .limit(1);
+    if (historyError) {
+      console.error("[pedidos] histórico do cliente indisponível:", historyError.message);
+      return customAlert("Não foi possível excluir: o histórico dos clientes não está disponível.", "error");
+    }
+
+    const { data, count, error: fetchError } = await supabase
+      .from("orders")
+      .select("created_at", { count: "exact" })
+      .eq("menu_id", menu.id)
+      .or("payment_method.neq.stripe,is_paid.eq.true")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (fetchError) return customAlert("Erro ao buscar pedidos", "error");
+    if (!data.length) return customAlert("Não há pedidos para excluir.", "info");
+
+    const ok = await confirm(
+      `Quer mesmo excluir TODOS os pedidos (${count})? Isso ignora os filtros e inclui pedidos pagos, agendados e de comandas abertas. Eles não viram vendas e não dá para desfazer.`,
+      { delay: 5 },
+    );
+    if (!ok) return;
+
+    // só até o mais recente contado acima: pedido que chegar durante a confirmação não é apagado
+    const { error } = await supabase
+      .from("orders")
+      .delete()
+      .eq("menu_id", menu.id)
+      .or("payment_method.neq.stripe,is_paid.eq.true")
+      .lte("created_at", data[0].created_at);
+    if (error) return customAlert("Erro ao excluir pedidos", "error");
+
+    customAlert("Todos os pedidos foram excluídos!", "success");
+    setOrderQuantityChangeTrigger((prev) => prev + 1);
+    resetAndFetch();
+  };
+
   const deleteItem = async (i) => {
     const ok = await confirm("Quer mesmo remover esse item?");
     if (!ok) return;
@@ -771,17 +813,28 @@ const Orders = ({
           </div>
         )}
 
-        <button
-          onClick={() => setShowConfig(!showConfig)}
-          className="mb-2 flex cursor-pointer items-center gap-2 color-gray"
-        >
-          Configurar pedidos
-          <span
-            className={`transition-transform ${showConfig ? "rotate-180" : ""}`}
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <button
+            onClick={() => setShowConfig(!showConfig)}
+            className="flex cursor-pointer items-center gap-2 color-gray"
           >
-            <FaChevronDown />
-          </span>
-        </button>
+            Configurar pedidos
+            <span
+              className={`transition-transform ${showConfig ? "rotate-180" : ""}`}
+            >
+              <FaChevronDown />
+            </span>
+          </button>
+          {enabledOrders && (
+            <button
+              type="button"
+              onClick={deleteAllOrders}
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-translucid px-3 py-2 text-sm color-gray transition hover:border-bite/30 hover:bg-bite/10 hover:text-brand-red"
+            >
+              <FaTrash /> Excluir todos
+            </button>
+          )}
+        </div>
 
         <div
           className={`${showConfig ? "h-auto border p-3 sm:p-4" : "h-0"} max-w-[calc(100%-6px)] overflow-hidden rounded-2xl border-translucid bg-translucid transition-all duration-500`}
