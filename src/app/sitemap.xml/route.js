@@ -2,6 +2,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import { listMenuSlugs } from "@/lib/queries/menus";
 import { DEFAULT_DOCS } from "@/content/docs";
+import { GUIAS } from "@/content/guias";
 
 // Gerado no máximo 1x por dia: robôs acessam com frequência e a lista varre todos os menus
 export const revalidate = 86400;
@@ -21,7 +22,8 @@ export async function GET() {
     { url: `${BASE_URL}/faqs`, lastmod: "2026-05-12" },
     { url: `${BASE_URL}/docs`, lastmod: "2026-12-13" },
     // guias padrão do /docs (os criados no painel ficam de fora: precisariam do banco aqui)
-    ...DEFAULT_DOCS.map((d) => ({ url: `${BASE_URL}/docs/${d.slug}`, lastmod: "2026-12-13" })),
+    ...DEFAULT_DOCS.map((d) => ({ url: `${BASE_URL}/docs/${d.slug}`, lastmod: d.slug === "cardapio-digital" ? "2026-12-25" : "2026-12-13" })),
+    ...GUIAS.map((g) => ({ url: `${BASE_URL}/guias/${g.slug}`, lastmod: g.updated })),
   ];
 
   // 🌐 Busca todos os menus registrados

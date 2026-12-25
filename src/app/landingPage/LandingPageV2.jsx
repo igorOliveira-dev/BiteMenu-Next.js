@@ -492,6 +492,18 @@ export default function LandingPageV2() {
               Veja a documentação
             </Link>
           </p>
+          <div className="mt-6 flex flex-col gap-2 text-sm text-brand-muted sm:text-base">
+            <p className="font-semibold text-brand-fg">Guias para começar</p>
+            <Link href="/guias/criar-cardapio-digital-gratis" className="underline hover:text-brand-fg">
+              Como criar um cardápio digital grátis
+            </Link>
+            <Link href="/guias/cardapio-digital-delivery-whatsapp" className="underline hover:text-brand-fg">
+              Cardápio digital para delivery com pedidos no WhatsApp
+            </Link>
+            <Link href="/guias/quanto-custa-cardapio-digital" className="underline hover:text-brand-fg">
+              Quanto custa um cardápio digital?
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
   if (!doc) return {};
   const url = `https://www.bitemenu.com.br/docs/${doc.slug}`;
   return {
-    title: `${doc.title} | Documentação Bite Menu`,
+    title: doc.seoTitle || `${doc.title} | Documentação Bite Menu`,
     description: doc.summary,
     alternates: { canonical: url },
     openGraph: { title: `${doc.title} - Bite Menu`, description: doc.summary, url, siteName: "Bite Menu", type: "article" },

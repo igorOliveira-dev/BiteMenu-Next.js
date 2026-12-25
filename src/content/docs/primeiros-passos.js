@@ -128,8 +128,9 @@ Itens e categorias são salvos no próprio modal, ao clicar em [[Salvar]]. Já a
   },
   {
     slug: "cardapio-digital",
-    title: "Como funciona o cardápio digital",
-    summary: "O que o cliente vê no seu link, como ele faz o pedido e por que vale manter o cardápio sempre atualizado.",
+    title: "Cardápio digital: o que é e como funciona",
+    seoTitle: "Cardápio digital: o que é, como funciona e como criar o seu | Bite Menu",
+    summary: "Entenda o que é um cardápio digital, quais as vantagens, o que o cliente vê e como o pedido chega até você.",
     category: "primeiros-passos",
     audience: "estabelecimento",
     plan: null,
@@ -137,9 +138,23 @@ Itens e categorias são salvos no próprio modal, ao clicar em [[Salvar]]. Já a
     keywords: "o que é, cardápio online, link, menu digital, vantagens, como o cliente vê, página pública",
     sources: ["src/app/menu/[slug]/page.jsx", "src/app/menu/[slug]/ClientMenu.jsx", "src/app/menu/[slug]/components/MenuShell.jsx"],
     body: `
-O cardápio digital é a página do seu estabelecimento na internet, no endereço **bitemenu.com.br/menu/seu-link**. O cliente abre pelo celular ou computador, sem baixar aplicativo e sem criar conta, escolhe os itens e faz o pedido.
+## O que é o cardápio digital?
+
+O cardápio digital é a página do seu estabelecimento na internet, onde o cliente vê categorias, produtos, fotos e preços e monta o pedido. No Bite Menu, ela fica no endereço **bitemenu.com.br/menu/seu-link** e abre pelo celular ou computador, sem baixar aplicativo. Por padrão, o cliente também não precisa criar conta, mas você pode [exigir uma](/docs/conta-obrigatoria).
+
+Ele substitui o cardápio impresso, o PDF e a lista de preços enviada por mensagem.
 
 ![Cardápio aberto no celular do cliente|celular](/docs-img/cel-cardapio.png)
+
+## Vantagens do cardápio digital
+
+- **Pedido organizado**: itens, adicionais, observações e endereço chegam juntos.
+- **Preço sempre certo**: você altera no painel, sem reimprimir nada.
+- **Fácil de divulgar**: o mesmo link serve para WhatsApp, Instagram e QR Code.
+- **Menos perguntas**: fotos, preços e horários já estão na página.
+- **Controle**: os pedidos ficam registrados no painel.
+
+Ainda não tem o seu? Veja [como criar um cardápio digital grátis](/guias/criar-cardapio-digital-gratis).
 
 ## O que aparece para o cliente
 
