@@ -17,7 +17,9 @@ const formatBRL = (value) =>
   });
 
 // Aviso de boleto em aberto ou cobrança da assinatura vencida (espaço de banners do cardápio e Detalhes do Plano).
-export default function BillingAlert({ setSelectedTab, className = "" }) {
+// onRegularize: ação do botão quando a cobrança não é boleto (sem ela o botão não aparece).
+// version: muda pra consultar o aviso de novo.
+export default function BillingAlert({ onRegularize, version = 0, className = "" }) {
   const { profile } = useUser();
   const [alert, setAlert] = useState(null);
   const [upgradePix, setUpgradePix] = useState(null);
@@ -53,7 +55,7 @@ export default function BillingAlert({ setSelectedTab, className = "" }) {
     return () => {
       cancelled = true;
     };
-  }, [profileId, subscriptionId]);
+  }, [profileId, subscriptionId, version]);
 
   // Pix da diferença aberto: quando for pago, o plano novo já vale (recarrega com o profile atualizado)
   useEffect(() => {
@@ -171,8 +173,8 @@ export default function BillingAlert({ setSelectedTab, className = "" }) {
     const how = alert.paymentType === "CREDIT_CARD" ? "no seu cartão" : "pelo Pix Automático";
     message = (
       <>
-        Não conseguimos cobrar <strong>{formatBRL(alert.amount)}</strong> {how}. Vamos tentar de novo automaticamente;
-        confira se há saldo ou limite disponível.{deadline}
+        Não conseguimos cobrar <strong>{formatBRL(alert.amount)}</strong> {how}. Confira se há saldo ou limite
+        disponível, ou regularize agora com outra forma de pagamento.{deadline}
       </>
     );
   }
@@ -203,9 +205,11 @@ export default function BillingAlert({ setSelectedTab, className = "" }) {
           {alert.overdue ? "Pagar boleto" : "Abrir boleto"}
         </a>
       ) : (
-        <button onClick={() => setSelectedTab("planDetails")} className="cta-button small shrink-0" type="button">
-          Ver assinatura
-        </button>
+        onRegularize && (
+          <button onClick={onRegularize} className="cta-button small shrink-0" type="button">
+            {alert.overdue ? "Regularizar pagamento" : "Ver assinatura"}
+          </button>
+        )
       )}
     </div>
   );

@@ -466,7 +466,7 @@ const Menu = (props) => {
           className={`md:m-auto lg:m-2 ${collapsed ? "lg:w-[calc(100%-84px)]" : "lg:w-[calc(100%-30dvw+16px)]"} lg:transition-[width] lg:duration-200 min-h-[calc(100dvh-110px)]`}
         >
           {/* ESPAÇO PARA BANNER!!! */}
-          <BillingAlert setSelectedTab={setSelectedTab} className="my-2" />
+          <BillingAlert onRegularize={() => setSelectedTab("planDetails")} className="my-2" />
           <LegacyPlanEndingBanner />
           <SurveyBanner />
           <div className="menu-font min-h-[calc(100dvh-110px)] pb-2" style={{ backgroundColor }}>

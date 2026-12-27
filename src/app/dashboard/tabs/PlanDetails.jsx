@@ -146,9 +146,16 @@ const BillingRow = ({ Icon, label, children }) => (
   </div>
 );
 
-const BillingCard = ({ billing, canCancel, canceling, onCancel, changingMethod, onChangeMethod }) => {
-  const [picking, setPicking] = useState(false);
-
+const BillingCard = ({
+  billing,
+  canCancel,
+  canceling,
+  onCancel,
+  changingMethod,
+  onChangeMethod,
+  picking,
+  setPicking,
+}) => {
   if (billing === undefined) {
     return (
       <div className="mt-4 h-[236px] w-full max-w-[1024px] rounded-2xl bg-translucid border border-[var(--translucid)] animate-pulse" />
@@ -159,6 +166,9 @@ const BillingCard = ({ billing, canCancel, canceling, onCancel, changingMethod, 
   const method = PAYMENT_METHODS[billing.paymentType];
   const CardIcon = CARD_ICONS[billing.card?.brand?.toUpperCase()] ?? FaCreditCard;
   const isYearly = billing.interval === "YEARLY";
+  const overdue = !!billing.alert?.overdue;
+  // Cartão recusado: a forma atual continua na lista, pra pagar com outro cartão
+  const isOtherCard = (type) => overdue && type === "CREDIT_CARD" && billing.paymentType === "CREDIT_CARD";
 
   return (
     <div className="mt-4 w-full max-w-[1024px] rounded-2xl bg-translucid border border-[var(--translucid)] overflow-hidden">
@@ -214,14 +224,15 @@ const BillingCard = ({ billing, canCancel, canceling, onCancel, changingMethod, 
         )}
       </div>
 
-      {picking && (
-        <div className="p-4 border-t-2 border-[var(--translucid)]">
+      {picking && canCancel && (
+        <div id="payment-methods" className="p-4 border-t-2 border-[var(--translucid)]">
           <p className="text-sm color-gray mb-3">
-            Se houver cobrança em aberto, ela é reemitida na nova forma e o boleto em aberto é cancelado. Senão, a troca
-            vale a partir da próxima cobrança.
+            {overdue
+              ? "Escolha como pagar a cobrança vencida. Ela é reemitida na forma escolhida, que passa a valer também para as próximas."
+              : "Se houver cobrança em aberto, ela é reemitida na nova forma e o boleto em aberto é cancelado. Senão, a troca vale a partir da próxima cobrança."}
           </p>
           <div className="flex flex-wrap gap-2">
-            {METHOD_OPTIONS.filter((m) => m.type !== billing.paymentType).map(({ value, type }) => {
+            {METHOD_OPTIONS.filter((m) => m.type !== billing.paymentType || isOtherCard(m.type)).map(({ value, type }) => {
               const { label, Icon } = PAYMENT_METHODS[type];
               return (
                 <button
@@ -231,7 +242,7 @@ const BillingCard = ({ billing, canCancel, canceling, onCancel, changingMethod, 
                   className="flex items-center gap-2 text-sm px-3 py-2 rounded-xl border border-[var(--translucid)] hover:bg-[var(--translucid)] transition cursor-pointer disabled:opacity-50"
                   type="button"
                 >
-                  <Icon /> {label}
+                  <Icon /> {isOtherCard(type) ? "Usar outro cartão" : label}
                 </button>
               );
             })}
@@ -330,6 +341,7 @@ export default function PlanDetails({ setSelectedTab }) {
   const [changingMethod, setChangingMethod] = useState(false);
   const [billingVersion, setBillingVersion] = useState(0); // muda pra recarregar o faturamento
   const [billing, setBilling] = useState(undefined); // undefined = carregando
+  const [picking, setPicking] = useState(false); // seletor de forma de pagamento aberto
   const confirm = useConfirm();
   const alert = useAlert();
 
@@ -344,7 +356,12 @@ export default function PlanDetails({ setSelectedTab }) {
     authHeaders()
       .then((headers) => fetch("/api/validapay/subscription", { headers }))
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => !cancelled && setBilling(data))
+      .then((data) => {
+        if (cancelled) return;
+        setBilling(data);
+        // Cartão/Pix Automático vencido: já mostra as formas de pagar (boleto tem o link no aviso)
+        if (data?.alert?.overdue && data.alert.paymentType !== "BOLETO") setPicking(true);
+      })
       .catch(() => !cancelled && setBilling(null));
 
     return () => {
@@ -386,7 +403,11 @@ export default function PlanDetails({ setSelectedTab }) {
 
   // true quando trocou (o seletor fecha)
   const changePaymentMethod = async (method, label) => {
-    const ok = await confirm(`Trocar a forma de pagamento para ${label}?`, { tone: "confirm" });
+    const otherCard = method === "creditcard" && billing?.paymentType === "CREDIT_CARD";
+    const ok = await confirm(
+      otherCard ? "Abrir a página de pagamento para usar outro cartão?" : `Trocar a forma de pagamento para ${label}?`,
+      { tone: "confirm" },
+    );
     if (!ok) return false;
 
     setChangingMethod(true);
@@ -405,6 +426,11 @@ export default function PlanDetails({ setSelectedTab }) {
         return true;
       }
       setBillingVersion((v) => v + 1);
+      // Cobrança vencida só é paga na página da ValidaPay: sem o link, não dá pra dizer que deu certo
+      if (method !== "boleto" && billing?.alert?.overdue) {
+        alert("Não conseguimos abrir a página de pagamento, e a cobrança continua em aberto. Tente outra forma, como o boleto, que também aceita Pix.");
+        return false;
+      }
       alert(data.type === "NO_CHANGE" ? "Essa já é a sua forma de pagamento." : "Forma de pagamento alterada.");
       return true;
     } catch (err) {
@@ -413,6 +439,15 @@ export default function PlanDetails({ setSelectedTab }) {
     } finally {
       setChangingMethod(false);
     }
+  };
+
+  const openPaymentMethods = () => {
+    setPicking(true);
+    // espera o seletor aparecer na tela
+    setTimeout(
+      () => document.getElementById("payment-methods")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      50,
+    );
   };
 
   const restoreSubscription = async () => {
@@ -441,7 +476,11 @@ export default function PlanDetails({ setSelectedTab }) {
         <h2 className="font-semibold">Detalhes do plano</h2>
       </div>
 
-      <BillingAlert setSelectedTab={setSelectedTab} className="mb-4 w-full max-w-[1024px]" />
+      <BillingAlert
+        onRegularize={p.cancel_at_period_end ? undefined : openPaymentMethods}
+        version={billingVersion}
+        className="mb-4 w-full max-w-[1024px]"
+      />
       <LegacyPlanNotice info={legacyPlanInfo(p)} className="mb-4 max-w-[1024px]" />
 
       {p.validapay_subscription_id && p.cancel_at_period_end && (
@@ -492,6 +531,8 @@ export default function PlanDetails({ setSelectedTab }) {
           onCancel={() => setShowCancelModal(true)}
           changingMethod={changingMethod}
           onChangeMethod={changePaymentMethod}
+          picking={picking}
+          setPicking={setPicking}
         />
       )}
 

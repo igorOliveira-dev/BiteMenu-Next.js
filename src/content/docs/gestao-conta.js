@@ -246,6 +246,8 @@ Em [[Conta]] › [[Detalhes do plano]], clique em [[Trocar de plano]] e escolha 
 
 Em [[Detalhes do plano]], use [[Alterar forma de pagamento]]. Se houver cobrança em aberto, ela é reemitida na nova forma (e o boleto em aberto é cancelado); senão, a troca vale a partir da próxima cobrança. A fatura chega no seu e-mail antes do vencimento.
 
+Se a cobrança no cartão ou no Pix Automático não passar, use [[Regularizar pagamento]] no aviso do painel e escolha outra forma ou [[Usar outro cartão]]. O prazo é de 7 dias após o vencimento; depois disso, a assinatura é encerrada e a conta volta para o plano Free.
+
 ## Cancelar
 
 1. Em [[Detalhes do plano]], clique em [[Cancelar assinatura]].
