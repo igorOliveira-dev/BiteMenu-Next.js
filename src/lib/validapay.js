@@ -188,12 +188,43 @@ export async function userIdFromSubscription(subscriptionId) {
   return session.metadata?.userId ?? null;
 }
 
+const CLAIM_TTL = 2 * 60 * 1000;
+
+async function claimUpgrade(userId, pending) {
+  if (pending.claimedAt && Date.now() - pending.claimedAt < CLAIM_TTL) return null;
+  const claimed = { ...pending, claimedAt: Date.now() };
+  const query = supabaseAdmin
+    .from("profiles")
+    .update({ pending_upgrade: claimed })
+    .eq("id", userId)
+    .eq("pending_upgrade->>chargeId", pending.chargeId);
+  const { data, error } = await (
+    pending.claimedAt
+      ? query.eq("pending_upgrade->>claimedAt", String(pending.claimedAt))
+      : query.is("pending_upgrade->>claimedAt", null)
+  ).select("id");
+  if (error) throw error;
+  return data.length ? claimed : null;
+}
+
+async function waitForUpgrade(userId, chargeId) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const { data, error } = await supabaseAdmin.from("profiles").select("pending_upgrade").eq("id", userId).single();
+    if (error) throw error;
+    if (data.pending_upgrade?.chargeId !== chargeId) return;
+  }
+  throw Object.assign(new Error("Upgrade em processamento"), { code: "PIX_PROCESSING" });
+}
+
 // Upgrade no Pix Automático: a ValidaPay jogaria a diferença no próximo débito (plano só mudaria lá).
 // Em vez disso, change-plan cobra a diferença num Pix avulso e guarda em profiles.pending_upgrade
 // { chargeId, plan, cycle }. Quando esse Pix é pago (polling do modal, Detalhes do Plano ou webhook),
 // troca o item sem pró-rata (valor novo só na próxima cobrança) e libera o plano na hora.
 // Retorna o status da cobrança, ou null sem upgrade pendente.
-// ponytail: sem lock; duas chamadas simultâneas podem repetir o PUT (a segunda costuma ver o item já trocado e pular)
+// Polling e webhook chegam juntos: só quem grava claimedAt no pending_upgrade faz a troca (dois PUTs
+// deixavam dois itens ativos = cobrança em dobro). O outro espera terminar; reserva de mais de 2 min
+// é de uma execução que morreu no meio e pode ser retomada.
 export async function applyPaidUpgrade(userId) {
   const { data: profile, error } = await supabaseAdmin
     .from("profiles")
@@ -213,6 +244,29 @@ export async function applyPaidUpgrade(userId) {
     return status;
   }
 
+  const claimed = await claimUpgrade(userId, pending);
+  if (!claimed) {
+    await waitForUpgrade(userId, pending.chargeId);
+    return status;
+  }
+
+  try {
+    await finishUpgrade(userId, profile, pending);
+  } catch (err) {
+    // Solta a reserva pra próxima chamada (polling, Detalhes do Plano ou webhook) tentar de novo
+    const { claimedAt: _, ...released } = pending;
+    const { error: releaseError } = await supabaseAdmin
+      .from("profiles")
+      .update({ pending_upgrade: released })
+      .eq("id", userId)
+      .eq("pending_upgrade->>claimedAt", String(claimed.claimedAt));
+    if (releaseError) console.error("[ValidaPay] Falha ao soltar a reserva do upgrade:", releaseError);
+    throw err;
+  }
+  return status;
+}
+
+async function finishUpgrade(userId, profile, pending) {
   const priceId = PRICE_IDS[pending.plan]?.[pending.cycle];
   const sub = await validapay(`/v1/subscriptions/${profile.validapay_subscription_id}`);
   if (priceId && activePriceId(sub.items) !== priceId) {
@@ -232,7 +286,6 @@ export async function applyPaidUpgrade(userId) {
   const { error: updateError } = await supabaseAdmin.from("profiles").update(patch).eq("id", userId);
   if (updateError) throw updateError;
   console.log(`[ValidaPay] Upgrade pago por Pix avulso: profile ${userId} → ${pending.plan}`);
-  return status;
 }
 
 // Usuário autenticado a partir do header "Authorization: Bearer <access_token>" do Supabase.

@@ -73,6 +73,6 @@
   "src/lib/schedule.js": "dfd5634a04ed",
   "src/lib/staff.js": "99776125d04d",
   "src/lib/stock.js": "a1e8789a37e2",
-  "src/lib/validapay.js": "405a0b86bcce",
+  "src/lib/validapay.js": "d2b15ec0c01f",
   "src/lib/whatsappMessage.js": "06f657203873"
 }
