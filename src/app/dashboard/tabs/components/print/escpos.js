@@ -90,6 +90,8 @@ export function buildEscPos(doc, { mode = "full", cols = 32, currency, menuName,
         (doc.discount > 0 ? row("Desconto", `-${money(doc.discount)}`) : "") +
         (doc.service === "delivery" ? row("Entrega", money(doc.deliveryFee)) : "") +
         total +
+        (doc.changeFor ? row("Troco para", money(doc.changeFor)) : "") +
+        (doc.changeDue ? BOLD + row("Levar de troco", money(doc.changeDue)) + NOBOLD : "") +
         (doc.netTotal != null ? row("Liquido", money(doc.netTotal)) : ""),
     },
     kitchen: {

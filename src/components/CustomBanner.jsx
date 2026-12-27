@@ -6,12 +6,16 @@ import { FaClipboardList } from "react-icons/fa";
 import useUser from "@/hooks/useUser";
 import { supabase } from "@/lib/supabaseClient";
 
+// só depois de um tempo de uso: antes disso a resposta é primeira impressão, não experiência
+const MIN_ACCOUNT_DAYS = 14;
+
 export default function SurveyBanner() {
   const { user, loading: userLoading } = useUser();
   const [answered, setAnswered] = useState(null);
 
   useEffect(() => {
     if (!user) return;
+    if (Date.now() - new Date(user.created_at).getTime() < MIN_ACCOUNT_DAYS * 24 * 60 * 60 * 1000) return;
     let cancelled = false;
     supabase
       .from("profile_surveys")

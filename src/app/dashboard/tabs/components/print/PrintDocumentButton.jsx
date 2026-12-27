@@ -46,6 +46,11 @@ export function normalizeOrderForPrint(order, { deliveryFeeOnSales } = {}) {
   const deliveryFee =
     order.service === "delivery" ? Number(order.delivery_fee) || 0 : 0;
   const discount = Math.min(Number(order.discount) || 0, subtotal);
+  const total = subtotal - discount + deliveryFee;
+  const changeFor =
+    order.payment_method === "cash" && order.change_requested
+      ? Number(order.change_for_amount) || 0
+      : 0;
 
   return {
     id: order.id,
@@ -62,7 +67,10 @@ export function normalizeOrderForPrint(order, { deliveryFeeOnSales } = {}) {
     subtotal,
     discount,
     deliveryFee,
-    total: subtotal - discount + deliveryFee,
+    total,
+    // troco: "para quanto" e quanto levar (null se o pedido editado passou do valor)
+    changeFor: changeFor || null,
+    changeDue: changeFor > total ? Math.round((changeFor - total) * 100) / 100 : null,
     netTotal: null,
   };
 }
@@ -565,6 +573,18 @@ export default function PrintDocumentButton({
               <p style={{ fontSize: "18px", fontWeight: "bold" }}>
                 TOTAL: {formatCurrency(document.total, currency)}
               </p>
+              {document.changeFor && (
+                <p>
+                  <strong>Troco para:</strong>{" "}
+                  {formatCurrency(document.changeFor, currency)}
+                </p>
+              )}
+              {document.changeDue && (
+                <p>
+                  <strong>Levar de troco:</strong>{" "}
+                  {formatCurrency(document.changeDue, currency)}
+                </p>
+              )}
               {document.netTotal != null && (
                 <p style={{ fontSize: "14px" }}>
                   Líquido: {formatCurrency(document.netTotal, currency)}
@@ -735,6 +755,18 @@ export default function PrintDocumentButton({
                       label="TOTAL"
                       value={formatCurrency(document.total, currency)}
                     />
+                    {document.changeFor && (
+                      <PrintRow
+                        label="Troco para"
+                        value={formatCurrency(document.changeFor, currency)}
+                      />
+                    )}
+                    {document.changeDue && (
+                      <PrintRow
+                        label={<strong>Levar de troco</strong>}
+                        value={<strong>{formatCurrency(document.changeDue, currency)}</strong>}
+                      />
+                    )}
                     {document.netTotal != null && (
                       <PrintRow
                         label="Líquido"

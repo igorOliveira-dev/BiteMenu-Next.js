@@ -119,6 +119,8 @@ Com a impressão, cada pedido vira um cupom para a cozinha ou para o entregador,
 
 As escolhas ficam salvas para as próximas impressões.
 
+> [!info] Em pedidos em dinheiro com troco, o cupom [[Completo]] mostra **Troco para** (com quanto o cliente vai pagar) e **Levar de troco** (quanto devolver).
+
 ## Qual impressora usar
 
 - **Navegador**: funciona com qualquer impressora instalada no computador, inclusive térmicas USB. Abre a janela de impressão do navegador.

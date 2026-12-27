@@ -2,7 +2,7 @@ export const SURVEY_QUESTIONS = [
   {
     key: "establishment_type",
     title: "Qual é o tipo do seu estabelecimento?",
-    options: ["Restaurante", "Bar", "Doceria", "Lanchonete", "Cafeteria", "Outro"],
+    options: ["Restaurante", "Bar", "Doceria", "Lanchonete", "Cafeteria", "Açaiteria", "Pizzaria", "Outro"],
     multi: false,
     otherKey: "establishment_type_other",
     otherPlaceholder: "Qual tipo?",
@@ -59,6 +59,7 @@ export const SURVEY_QUESTIONS = [
     options: [
       "Instagram",
       "Google / busca",
+      "ChatGPT / IA",
       "Indicação de amigo ou conhecido",
       "Vi outro estabelecimento usando",
       "YouTube",
