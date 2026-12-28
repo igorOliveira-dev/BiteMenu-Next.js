@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { validapay } from "@/lib/validapay";
+import { validapay, isOtherProduct } from "@/lib/validapay";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { focus, nfsePayload, brNow, ref, DESDE } from "@/lib/nfse";
 import { sendSubscriptionEmail } from "@/lib/emails/subscriptionEmails";
@@ -90,6 +90,7 @@ async function paidInvoices() {
   const paid = [];
   for (const s of subs.filter((s) => s.status !== "PENDING")) {
     const sub = await validapay(`/v1/subscriptions/${s.subscriptionId}`);
+    if (isOtherProduct(sub)) continue; // o Service Menu emite as notas dele (série 2)
     for (const invoice of (sub.billingCycles ?? []).flatMap((c) => c.invoices ?? [])) {
       if (invoice.status === "PAID" && invoice.paidAt >= DESDE && invoice.summary?.total > 0) paid.push({ sub, invoice });
     }
