@@ -1,4 +1,4 @@
-import { validapay, getUserFromRequest, priceInfo, activePriceId, userIdFromSubscription } from "@/lib/validapay";
+import { validapay, getUserFromRequest, priceInfo, activePriceId, userIdFromSubscription, isOtherProduct } from "@/lib/validapay";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 // Só leitura, pro painel admin: faturas pagas de todas as assinaturas ValidaPay,
@@ -48,6 +48,7 @@ export async function GET(req) {
     // PENDING nunca foi paga
     const paymentsOf = async (s) => {
       const sub = await validapay(`/v1/subscriptions/${s.subscriptionId}`);
+      if (isOtherProduct(sub)) return []; // venda do Service Menu
       const paid = (sub.billingCycles ?? []).flatMap((c) => c.invoices ?? []).filter((i) => i.paidAt);
       if (!paid.length) return [];
 

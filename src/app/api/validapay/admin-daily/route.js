@@ -1,4 +1,4 @@
-import { validapay, getUserFromRequest } from "@/lib/validapay";
+import { validapay, getUserFromRequest, isOtherProduct } from "@/lib/validapay";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 // Só leitura, pro gráfico do painel admin: datas dos primeiros pagamentos das assinaturas ValidaPay.
@@ -24,6 +24,7 @@ export async function GET(req) {
     // PENDING nunca foi paga; nas outras, o primeiro paidAt das faturas é o dia em que virou pagante
     const firstPaidAt = async (s) => {
       const sub = await validapay(`/v1/subscriptions/${s.subscriptionId}`);
+      if (isOtherProduct(sub)) return null; // venda do Service Menu
       const paid = (sub.billingCycles ?? [])
         .flatMap((c) => c.invoices ?? [])
         .map((i) => i.paidAt)

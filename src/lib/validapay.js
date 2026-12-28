@@ -126,6 +126,23 @@ export function activePriceId(items = []) {
   return item?.price?.priceId ?? item?.priceId ?? null;
 }
 
+// A conta da ValidaPay é a mesma para todos os produtos da BITE MENU TECNOLOGIA LTDA (Service Menu...).
+// IDs dos preços dos outros produtos, separados por vírgula. Vazia = todas as assinaturas são do Bite Menu.
+const OTHER_PRODUCTS_PRICE_IDS = (process.env.VALIDAPAY_OTHER_PRODUCTS_PRICE_IDS ?? "")
+  .split(",")
+  .map((id) => id.trim())
+  .filter(Boolean);
+
+// Recebe a assinatura completa (com items). Olha todos os itens: depois de encerrada, eles ficam CANCELED.
+export function isOtherProduct(sub) {
+  const priceIds = [sub?.priceId, ...(sub?.items ?? []).flatMap((i) => [i.priceId, i.price?.priceId])];
+  return priceIds.some((id) => OTHER_PRODUCTS_PRICE_IDS.includes(id));
+}
+
+// Quando só temos o id: consulta a assinatura (sem outros produtos configurados, nem consulta)
+export const isOtherProductSubscription = async (subscriptionId) =>
+  OTHER_PRODUCTS_PRICE_IDS.length > 0 && isOtherProduct(await validapay(`/v1/subscriptions/${subscriptionId}`));
+
 // Assinatura em vigor de um e-mail direto na ValidaPay. Não depende do webhook já ter chegado:
 // evita o cliente assinar duas vezes enquanto o primeiro pagamento ainda não foi processado.
 // Ficam de fora PENDING (PIX gerado e não pago não pode bloquear uma nova tentativa) e as
@@ -136,11 +153,13 @@ export async function findLiveSubscription(email) {
 
   for (const customer of customers) {
     const detail = await validapay(`/v1/customers/${customer.customerId}`);
-    const live = detail.subscriptions?.find(
+    const candidates = (detail.subscriptions ?? []).filter(
       // PAST_DUE/DEFAULT fora do profile = assinatura nunca paga (ex.: boleto cancelado); não bloqueia
       (s) => ["ACTIVE", "TRIALING"].includes(s.status) && !s.cancelAtPeriodEnd,
     );
-    if (live) return live.subscriptionId;
+    for (const live of candidates) {
+      if (!(await isOtherProductSubscription(live.subscriptionId))) return live.subscriptionId;
+    }
   }
   return null;
 }
@@ -174,7 +193,9 @@ export async function findPendingBoletoSubscription(email) {
   const candidates = items.filter((s) => s.paymentType === "BOLETO");
 
   const subs = await Promise.all(candidates.map((s) => validapay(`/v1/subscriptions/${s.subscriptionId}`)));
-  return subs.find((sub) => sub.email?.toLowerCase() === email.toLowerCase() && openBoleto(sub)) ?? null;
+  return (
+    subs.find((sub) => sub.email?.toLowerCase() === email.toLowerCase() && !isOtherProduct(sub) && openBoleto(sub)) ?? null
+  );
 }
 
 // Conta do Bite Menu dona de uma assinatura: a assinatura guarda a sessão de checkout que a criou

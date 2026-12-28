@@ -3,6 +3,7 @@ import {
   planFromPriceId,
   activePriceId,
   isValidSignature,
+  isOtherProductSubscription,
   userIdFromSubscription,
   DAYS_TO_PAY_AFTER_DUE,
   OPEN_INVOICE,
@@ -150,7 +151,11 @@ export async function POST(req) {
       email = [evt.event === "subscription.expired" ? "expired" : "canceled", { plan: profile.role }];
     } else if (evt.event === "charge.created" && evt.paymentType === "BOLETO") {
       // Primeira compra ainda não tem assinatura no profile; renovação precisa ser da assinatura atual
-      if (isCurrent || !profile.validapay_subscription_id) {
+      // e não pode ser de outro produto (Service Menu) de um cliente com o mesmo e-mail
+      if (
+        isCurrent ||
+        (!profile.validapay_subscription_id && !(await isOtherProductSubscription(evt.subscriptionId)))
+      ) {
         email = [
           "boleto",
           {
