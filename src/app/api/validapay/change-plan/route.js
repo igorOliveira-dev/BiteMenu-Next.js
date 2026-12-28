@@ -69,16 +69,29 @@ export async function POST(req) {
     const sameCycle = targetCycle === currentCycle;
     const isDowngrade = sameCycle && TIER[planId] <= TIER[profile.role];
 
-    const isPixAutoUpgrade = sub.paymentType === "PIX_AUTOMATICO" && sameCycle && !isDowngrade;
+    const isPixAuto = sub.paymentType === "PIX_AUTOMATICO";
     const body = { priceId, ...(isDowngrade && { prorata: { enabled: false } }) };
 
-    if (!confirm || isPixAutoUpgrade) {
+    if (!confirm || isPixAuto) {
       const sim = await validapay(`/v1/subscriptions/${sub.subscriptionId}/items/${itemId}`, {
         method: "PUT",
         body: { ...body, dryRun: true },
       });
+      // Próximo débito já enviado ao banco: ele sai no valor atual e a troca só seria cobrada no ciclo seguinte.
+      // O upgrade ficaria de graça até lá, e o downgrade tiraria o plano já pago nesse débito.
+      if (sim.mode === "AFTER_INSTRUCTED_CYCLE") {
+        const date = brDate(sim.instructedCycle?.chargeDate ?? sub.nextCycleChargeDate);
+        return json(
+          {
+            error: `O próximo débito do seu Pix Automático já foi enviado ao banco com o valor atual. Troque de plano depois que ele for pago${date ? ` (${date})` : ""}.`,
+          },
+          400,
+        );
+      }
       if (!confirm) return json(summarize(sim, sub, isDowngrade));
-      return json(await pixUpgrade({ user, profile, sub, planId, targetCycle, amount: diffOf(sim, sub) }));
+      if (sameCycle && !isDowngrade) {
+        return json(await pixUpgrade({ user, profile, sub, planId, targetCycle, amount: diffOf(sim, sub) }));
+      }
     }
 
     const result = await validapay(`/v1/subscriptions/${sub.subscriptionId}/items/${itemId}`, { method: "PUT", body });
@@ -97,7 +110,11 @@ export async function POST(req) {
       appliesNow,
       awaitingPayment: !!payment,
       pix: payment?.pix ? { emv: payment.pix.emv, qrCode: payment.pix.qrCode } : null,
-      boletoUrl: payment?.boleto?.boletoUrl ?? payment?.boleto?.pdfUrl ?? null,
+      // payment.boleto.boletoUrl é a linha digitável, não um link; o PDF é rota pública
+      boletoUrl:
+        payment?.boleto && result.charge?.chargeId
+          ? `${process.env.VALIDAPAY_API_URL}/v1/charges/${result.charge.chargeId}/boleto.pdf`
+          : null,
       dueDate: payment?.dueDate ?? null,
       amountNow: result.amounts?.chargeTotal ?? 0,
     });
