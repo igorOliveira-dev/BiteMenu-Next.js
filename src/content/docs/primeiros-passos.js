@@ -4,15 +4,15 @@ const docs = [
   {
     slug: "como-comecar",
     title: "Criar sua conta e seu cardápio",
-    summary: "Do cadastro ao cardápio no ar em poucos minutos: conta, nome da loja, serviços, logo, banner e cores.",
+    summary: "Do cadastro ao cardápio no ar em poucos minutos: conta, nome da loja, serviços, itens por foto ou PDF, logo, banner e cores.",
     category: "primeiros-passos",
     audience: "estabelecimento",
     plan: null,
     position: 1,
-    keywords: "começar, primeiro acesso, registrar, cadastro, criar conta, abrir conta, onboarding, cardápio novo",
-    sources: ["src/app/register/page.jsx", "src/app/getstart/page.jsx", "src/app/login/page.jsx"],
+    keywords: "começar, primeiro acesso, registrar, cadastro, criar conta, abrir conta, onboarding, cardápio novo, foto do cardápio, pdf, importar cardápio, ia",
+    sources: ["src/app/register/page.jsx", "src/app/getstart/page.jsx", "src/app/login/page.jsx", "src/components/MenuImportFields.jsx", "src/app/dashboard/components/MenuImportNotice.jsx"],
     body: `
-O Bite Menu é gratuito para começar. Você cria a conta, responde a um assistente de 4 passos e o seu cardápio já fica no ar com um link próprio. Tudo o que você preencher aqui pode ser mudado depois.
+O Bite Menu é gratuito para começar. Você cria a conta, responde a um assistente de 5 passos e o seu cardápio já fica no ar com um link próprio. Tudo o que você preencher aqui pode ser mudado depois.
 
 ## 1. Crie a sua conta
 
@@ -39,27 +39,43 @@ O **Endereço do estabelecimento** é opcional, mas recomendado: digite o CEP e 
 
 ![Passo 2: serviços e endereço](/docs-img/cadastro-passo-2.png)
 
-## 4. Deixe com a sua cara
+## 4. Envie o cardápio que você já tem (opcional)
 
-No passo 3 você envia a **logo** (quadrada), o **banner** (retangular, a capa do topo do cardápio) e escolhe uma paleta de cores. A **Prévia** ao lado mostra o resultado na hora.
+No passo 3, a IA pode criar as categorias, os itens e os preços a partir do seu cardápio atual. Funciona em todos os planos, inclusive no Free. Se preferir montar à mão, clique em [[Pular]].
+
+1. Clique em [[Enviar foto ou PDF do cardápio]] e escolha até 5 arquivos (9MB no total).
+2. Se quiser, preencha a **Descrição do cardápio** com o que a IA precisa saber, como preços que mudaram ou itens que você não vende mais.
+3. Siga até o último passo. Os arquivos são lidos quando você clica em [[Criar meu cardápio]].
+
+> [!atencao] Cada conta pode usar a geração **uma vez**. Envie o cardápio completo, com fotos nítidas.
+
+Depois, confira nomes e preços no painel. Item sem preço legível entra **oculto**, para ninguém pedir com o valor errado. Fotos dos produtos e adicionais não são criados: inclua depois.
+
+Se os itens não couberem no seu plano (o Free vai até 20), o painel indica o plano ideal e cria tudo sozinho depois da assinatura. Sem assinar, os itens não são criados.
+
+Pulou esta etapa? Enquanto o cardápio tiver no máximo um item, a aba [[Cardápio]] mostra um aviso com o botão [[Criar com foto ou PDF]].
+
+## 5. Deixe com a sua cara
+
+No passo 4 você envia a **logo** (quadrada), o **banner** (retangular, a capa do topo do cardápio) e escolhe uma paleta de cores. A **Prévia** ao lado mostra o resultado na hora.
 
 1. Clique no quadro da logo e escolha a imagem.
 2. Clique em [[Enviar imagem]] no banner. Depois de enviar, ajuste o enquadramento arrastando a imagem e usando o zoom, nas abas [[Computador]] e [[Celular]].
 3. Escolha uma paleta. Em [[Ver mais paletas]] há outras opções.
 
-![Passo 3: logo, banner, cores e prévia](/docs-img/cadastro-passo-3.png)
+![Passo 4: logo, banner, cores e prévia](/docs-img/cadastro-passo-3.png)
 
 > [!dica] O banner aparece cortado de jeitos diferentes no celular e no computador. Confira as duas abas antes de continuar: a maioria dos seus clientes vai abrir pelo celular.
 
-## 5. Revise e crie
+## 6. Revise e crie
 
-O passo 4 mostra um resumo. Use [[Editar]] em qualquer linha para voltar e corrigir. Se estiver tudo certo, clique em [[Criar meu cardápio]] e confirme. Em alguns segundos você cai no painel, já com o cardápio criado.
+O passo 5 mostra um resumo. Use [[Editar]] em qualquer linha para voltar e corrigir. Se estiver tudo certo, clique em [[Criar meu cardápio]] e confirme. Em alguns segundos você cai no painel, já com o cardápio criado.
 
-![Passo 4: resumo antes de criar](/docs-img/cadastro-passo-4.png)
+![Passo 5: resumo antes de criar](/docs-img/cadastro-passo-4.png)
 
 ## E agora?
 
-Seu cardápio já existe, mas ainda está vazio. Os próximos passos são:
+Seu cardápio já existe. Se você não enviou o cardápio antigo, ele ainda está vazio. Os próximos passos são:
 
 - [Conhecer o painel](/docs/conhecendo-o-painel) e onde fica cada coisa.
 - [Criar as categorias](/docs/criar-categoria) e [cadastrar os itens](/docs/criar-item).

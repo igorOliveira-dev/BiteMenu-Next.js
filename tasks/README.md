@@ -15,6 +15,7 @@ Planos, tarefas e SQL manual do Supabase, separados por funcionalidade. O SQL da
 | `landing-ia/` | Landing page do estabelecimento gerada pela IA (`/site/[slug]`, aba Landing page; só admin por enquanto): plano, tarefas e SQL (`landing-ia.sql`); opção de o Descobrir abrir a landing ou o cardápio (`landing-descobrir-*`) |
 | `dropdown/` | Todos os `<select>` nativos trocados pelo `Select` (`src/components/Select.jsx`) no visual do Bite Menu: resumo |
 | `landing-ia/` | Landing page do estabelecimento gerada pela IA (`/site/[slug]`, aba Landing page; só admin por enquanto): plano, tarefas e SQL (`landing-ia.sql`) |
+| `cardapio-ia/` | Cardápio criado pela IA a partir de foto/PDF, uma vez por usuário (passo 3 do `/getstart` e aviso no painel): resumo e SQL (`cardapio-ia.sql`, rodar antes do deploy) |
 | `atendente-ia/` | Atendente IA no cardápio (pedido por conversa, Enterprise; só admin por enquanto): plano, custos, testes e SQL (`atendente-ia.sql`) |
 | `layout-personalizado/` | Layout do cardápio montado por blocos, com HTML/CSS por IA e painel (Enterprise; só admin por enquanto): plano, tarefas e SQL (`layout-personalizado.sql`) |
 | `linktree/` | Linktree do estabelecimento (`/links/[slug]`, aba Links, opção no Descobrir; só admin por enquanto): plano, tarefas, resumo e SQL (`linktree.sql`, rodar antes do deploy) |

@@ -32,6 +32,7 @@ import useUser from "@/hooks/useUser";
 import SurveyBanner from "@/components/CustomBanner";
 import { LegacyPlanEndingBanner } from "@/components/LegacyPlanNotice";
 import BillingAlert from "../components/BillingAlert";
+import MenuImportNotice from "../components/MenuImportNotice";
 import { getContrastTextColor as contrastText } from "@/utils/color";
 import { formatAddress } from "@/components/AddressFields";
 
@@ -467,6 +468,7 @@ const Menu = (props) => {
         >
           {/* ESPAÇO PARA BANNER!!! */}
           <BillingAlert onRegularize={() => setSelectedTab("planDetails")} className="my-2" />
+          <MenuImportNotice userId={profile?.id} />
           <LegacyPlanEndingBanner />
           <SurveyBanner />
           <div className="menu-font min-h-[calc(100dvh-110px)] pb-2" style={{ backgroundColor }}>

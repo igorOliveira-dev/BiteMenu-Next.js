@@ -25,6 +25,8 @@ import { useAlert } from "@/providers/AlertProvider";
 import AddressFields, { formatAddress } from "@/components/AddressFields";
 import { geocodeAddress } from "@/lib/deliveryRadius";
 import { getContrastTextColor as contrastText } from "@/utils/color";
+import MenuImportFields from "@/components/MenuImportFields";
+import { createdMessage, generateMenuImport } from "@/lib/menuImportClient";
 
 // ---- CONFIG ----
 const BUCKET = "menus";
@@ -46,6 +48,7 @@ const serviceOptions = [
 const STEPS = [
   { id: "name", title: "Nome" },
   { id: "services", title: "Serviços" },
+  { id: "import", title: "Cardápio" },
   { id: "visual", title: "Visual" },
   { id: "preview", title: "Revisar" },
 ];
@@ -201,6 +204,11 @@ export default function GetStart() {
 
   const logoInputRef = useRef(null);
   const bannerInputRef = useRef(null);
+
+  // cardápio antigo para a IA montar os itens (opcional, uma vez por usuário: tasks/cardapio-ia/)
+  const [importFiles, setImportFiles] = useState([]);
+  const [importDescription, setImportDescription] = useState("");
+  const [readingImport, setReadingImport] = useState(false);
 
   const [creatingMenu, setCreatingMenu] = useState(false);
   const [previewCurrency, setPreviewCurrency] = useState("BRL");
@@ -526,7 +534,24 @@ export default function GetStart() {
           "Não foi possível criar o cardápio depois de várias tentativas.",
         );
 
-      alert("Cardápio criado com sucesso!", "success");
+      // o cardápio já existe: se a leitura falhar, o dono segue para o painel e tenta de novo pelo aviso de lá
+      let message = "Cardápio criado com sucesso!";
+      if (importFiles.length) {
+        setReadingImport(true);
+        try {
+          const result = await generateMenuImport({
+            files: importFiles,
+            description: importDescription,
+          });
+          if (result.created) message = createdMessage(result);
+        } catch (err) {
+          console.error("Erro ao gerar os itens:", err);
+          alert(`Seu cardápio foi criado, mas sem os itens. ${err.message}`, "error");
+          message = null;
+        }
+      }
+
+      if (message) alert(message, "success");
       router.push("/dashboard");
     } catch (err) {
       console.error("Erro ao criar cardápio:", err);
@@ -535,6 +560,7 @@ export default function GetStart() {
       alert(`Erro ao criar cardápio: ${supaMsg} ${details}`.trim(), "error");
     } finally {
       setCreatingMenu(false);
+      setReadingImport(false);
     }
   };
 
@@ -542,15 +568,19 @@ export default function GetStart() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center">
         <Loading />
-        <p className="my-2 font-semibold">Criando seu cardápio…</p>
+        <p className="my-2 font-semibold">
+          {readingImport ? "Lendo seu cardápio…" : "Criando seu cardápio…"}
+        </p>
         <p className="text-sm" style={{ color: "var(--gray)" }}>
-          Em menos de um minuto estará pronto.
+          {readingImport
+            ? "Pode levar alguns minutos. Não feche esta página."
+            : "Em menos de um minuto estará pronto."}
         </p>
       </div>
     );
   }
 
-  // ─── Live preview (shared across step 3 and 4) ───────────────────────────
+  // ─── Live preview (shared across step 4 and 5) ───────────────────────────
   const LivePreview = () => (
     <div
       className="rounded-xl shadow-inner overflow-hidden transition-colors duration-500"
@@ -784,7 +814,26 @@ export default function GetStart() {
     </StepCard>
   );
 
-  // ─── Step 3: Visual ───────────────────────────────────────────────────────
+  // ─── Step 3: Cardápio antigo ──────────────────────────────────────────────
+  const StepImport = () => (
+    <StepCard
+      step={3}
+      title="Já tem um cardápio?"
+      description="Envie uma foto ou PDF e a IA cria as categorias, itens e preços. Opcional: dá pra pular e montar à mão."
+    >
+      <MenuImportFields
+        files={importFiles}
+        setFiles={setImportFiles}
+        description={importDescription}
+        setDescription={setImportDescription}
+      />
+      <p className="text-xs text-brand-muted mt-3">
+        Você só pode usar uma vez, então envie o cardápio completo.
+      </p>
+    </StepCard>
+  );
+
+  // ─── Step 4: Visual ───────────────────────────────────────────────────────
   const UploadBox = ({
     preview,
     inputRef,
@@ -836,7 +885,7 @@ export default function GetStart() {
 
   const StepVisual = () => (
     <StepCard
-      step={3}
+      step={4}
       title="Deixe com a sua cara"
       description="Logo, banner e cores. Tudo opcional e editável depois."
     >
@@ -944,7 +993,7 @@ export default function GetStart() {
     </StepCard>
   );
 
-  // ─── Step 4: Revisar ──────────────────────────────────────────────────────
+  // ─── Step 5: Revisar ──────────────────────────────────────────────────────
   const SummaryRow = ({ label, value, ok, onEdit }) => (
     <div className="flex items-center gap-3 py-2.5 border-b border-brand-line last:border-0">
       <span
@@ -974,7 +1023,7 @@ export default function GetStart() {
 
   const StepPreview = () => (
     <StepCard
-      step={4}
+      step={5}
       title="Tudo pronto!"
       description="Confira o resumo. Se estiver tudo certo, é só criar."
     >
@@ -995,10 +1044,20 @@ export default function GetStart() {
             onEdit={() => goTo(1)}
           />
           <SummaryRow
+            label="Itens do cardápio"
+            value={
+              importFiles.length
+                ? `A IA vai ler ${importFiles.length} ${importFiles.length === 1 ? "arquivo" : "arquivos"}`
+                : "Sem arquivo, você cria no painel"
+            }
+            ok={importFiles.length > 0}
+            onEdit={() => goTo(2)}
+          />
+          <SummaryRow
             label="Logo"
             value={logoFile ? "Adicionada" : "Sem logo, dá pra pôr depois"}
             ok={!!logoFile}
-            onEdit={() => goTo(2)}
+            onEdit={() => goTo(3)}
           />
           <SummaryRow
             label="Banner"
@@ -1008,12 +1067,12 @@ export default function GetStart() {
                 : "Sem banner, dá pra pôr depois"
             }
             ok={!!bannerFiles.desktop}
-            onEdit={() => goTo(2)}
+            onEdit={() => goTo(3)}
           />
           <SummaryRow
             label="Cores"
             ok
-            onEdit={() => goTo(2)}
+            onEdit={() => goTo(3)}
             value={
               <div className="flex gap-1.5 mt-0.5">
                 {[backgroundColor, titleColor, detailsColor].map((c, i) => (
@@ -1039,7 +1098,7 @@ export default function GetStart() {
   };
 
   // Chamados como função (não <StepName />) para o input não remontar a cada tecla
-  const stepRenderers = [StepName, StepServices, StepVisual, StepPreview];
+  const stepRenderers = [StepName, StepServices, StepImport, StepVisual, StepPreview];
   const isLastStep = currentStep === STEPS.length - 1;
 
   return (
@@ -1051,7 +1110,7 @@ export default function GetStart() {
           </p>
           <h1 className="default-h1 mb-2">Seu cardápio pronto em minutos</h1>
           <p className="text-sm text-brand-muted">
-            4 passos rápidos · nada é obrigatório · tudo editável depois
+            5 passos rápidos · nada é obrigatório · tudo editável depois
           </p>
         </div>
 
@@ -1085,7 +1144,8 @@ export default function GetStart() {
                 onClick={goNext}
                 className="cursor-pointer flex items-center justify-center gap-2 px-7 py-3 bg-azul text-white font-semibold rounded-full hover:opacity-90 active:scale-[0.97] transition-all ml-auto max-xs:flex-1"
               >
-                {currentStep === 0 && !establishmentName
+                {(currentStep === 0 && !establishmentName) ||
+                (STEPS[currentStep].id === "import" && !importFiles.length)
                   ? "Pular"
                   : "Continuar"}{" "}
                 <FaArrowRight size={12} />
