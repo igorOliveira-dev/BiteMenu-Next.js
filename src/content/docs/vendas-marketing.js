@@ -28,7 +28,7 @@ Use o botão de atualizar no topo da aba para buscar vendas recém-finalizadas.
 
 ## Corrigir ou excluir uma venda
 
-Em [[Detalhes]] dá para corrigir os dados (cliente, serviço, forma de pagamento, itens e quantidades) e [[Salvar alterações]]. Para remover uma venda registrada por engano, use [[Excluir]].
+Em [[Detalhes]] dá para corrigir os dados (cliente, serviço, forma de pagamento, endereço e bairro nas entregas, itens e quantidades) e [[Salvar alterações]]. Para remover uma venda registrada por engano, use [[Excluir]].
 
 > [!atencao] Excluir uma venda tira o valor do histórico e dos relatórios e não tem como desfazer.
 

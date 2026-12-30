@@ -968,6 +968,36 @@ const Sales = ({ setSelectedTab }) => {
                       ]}
                     />
                   </div>
+                  {selectedSale.service === "delivery" && (
+                    <>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium">
+                          Endereço
+                        </label>
+                        <input
+                          type="text"
+                          className="w-full rounded-xl border border-translucid bg-translucid p-3"
+                          value={selectedSale.address || ""}
+                          onChange={(e) =>
+                            setSelectedSale({ ...selectedSale, address: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium">
+                          Bairro
+                        </label>
+                        <input
+                          type="text"
+                          className="w-full rounded-xl border border-translucid bg-translucid p-3"
+                          value={selectedSale.neighborhood || ""}
+                          onChange={(e) =>
+                            setSelectedSale({ ...selectedSale, neighborhood: e.target.value })
+                          }
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </SectionCard>
 
