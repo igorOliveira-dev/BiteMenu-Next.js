@@ -2,6 +2,7 @@
 "use client";
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import {
   FaChevronLeft,
   FaCopy,
@@ -349,7 +350,7 @@ function CartDrawerContent({
 
   const establishmentPhone = ownerPhone ?? null;
 
-  const DURATION = 300;
+  const DURATION = 380; // = duration-[380ms] do painel e do fundo
   const MOUNT_DELAY = 20;
 
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
@@ -1079,7 +1080,7 @@ function CartDrawerContent({
   };
 
   const basePanelClasses =
-    "ml-auto absolute bottom-0 sm:right-0 w-full h-[90dvh] rounded-t-3xl sm:rounded-none sm:h-full sm:w-[480px] flex flex-col z-60 transform transition-transform duration-300 ease-in-out";
+    "ml-auto absolute bottom-0 sm:right-0 w-full h-[90dvh] rounded-t-3xl sm:rounded-none sm:h-full sm:w-[480px] flex flex-col z-60 transform transition-transform duration-[380ms] ease-in-out";
 
   const transformClass = isDesktop
     ? isVisible
@@ -1089,7 +1090,7 @@ function CartDrawerContent({
       ? "translate-y-0"
       : "translate-y-full";
 
-  const backdropClasses = `absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+  const backdropClasses = `absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-[380ms] ${
     isVisible
       ? "opacity-100 pointer-events-auto"
       : "opacity-0 pointer-events-none"
@@ -1104,7 +1105,7 @@ function CartDrawerContent({
       : dragOffset > 0
         ? {
             transform: `translateY(0px)`,
-            transition: `transform ${DURATION}ms ease-in-out`,
+            transition: `transform ${DURATION}ms var(--ease-fluid)`,
           }
         : {}),
   };
@@ -2092,12 +2093,13 @@ function CartDrawerContent({
       {/* MODAL DE COMPRA */}
       {isPurchaseModalOpen && (
         <div
-          className="fixed inset-0 z-65 flex items-center justify-center"
+          ref={fluid}
+          className="fluid-overlay fixed inset-0 z-65 flex items-center justify-center"
           style={{ color: foregroundToUse }}
         >
           <div className={backdropClasses} aria-hidden="true" />
           <div
-            className="relative rounded-2xl p-6 w-[90%] max-w-md z-70 max-h-[100dvh] overflow-y-auto overscroll-contain"
+            className="fluid-panel relative rounded-2xl p-6 w-[90%] max-w-md z-70 max-h-[100dvh] overflow-y-auto overscroll-contain"
             style={{ backgroundColor: bgColor }}
           >
             {purchaseStage === "confirmingTable" && (
@@ -2110,8 +2112,8 @@ function CartDrawerContent({
                   y="0"
                   width="100%"
                   height="100%"
-                  rx="8"
-                  ry="8"
+                  rx="16"
+                  ry="16"
                   fill="none"
                   stroke={menu.details_color}
                   strokeWidth="3"
@@ -2123,6 +2125,8 @@ function CartDrawerContent({
               </svg>
             )}
 
+            {/* fluid-body: o painel acompanha a altura de cada etapa (src/lib/fluid.js) */}
+            <div className="fluid-body">
             <div className="flex items-center gap-4 mb-4">
               {purchaseStage !== "confirmingTable" && (
                 <FaChevronLeft
@@ -2174,6 +2178,7 @@ function CartDrawerContent({
               </div>
             </div>
 
+            <div key={purchaseStage} className="fluid-step">
             {purchaseStage === "services" ? (
               <div className="flex flex-col gap-2">
                 {availableServiceOptions.map((option) => (
@@ -2617,7 +2622,7 @@ function CartDrawerContent({
                 </p>
               </div>
             ) : purchaseStage === "sendPix" ? (
-              <div style={{ animation: "popInAnim 0.35s ease-out" }}>
+              <div >
                 <p style={{ color: grayToUse }} className="text-center text-sm">
                   Chave PIX:
                 </p>
@@ -2676,7 +2681,7 @@ function CartDrawerContent({
             ) : purchaseStage === "pixOnline" ? (
               <div
                 className="flex flex-col items-center gap-2 text-center"
-                style={{ animation: "popInAnim 0.35s ease-out" }}
+                
               >
                 {!pixOnline ? (
                   <FaSpinner
@@ -2767,7 +2772,7 @@ function CartDrawerContent({
             ) : purchaseStage === "tableSuccess" ? (
               <div
                 className="flex flex-col items-center gap-2 text-center"
-                style={{ animation: "popInAnim 0.35s ease-out" }}
+                
               >
                 <p className="text-sm" style={{ color: grayToUse }}>
                   {counterMode
@@ -2819,6 +2824,7 @@ function CartDrawerContent({
                 </a>
               </div>
             ) : null}
+            </div>
 
             {/* depois do pedido, abaixo do botão de confirmação: o pedido feito já entra no histórico da conta */}
             {showSignUpCta &&
@@ -2833,6 +2839,7 @@ function CartDrawerContent({
                   />
                 </div>
               )}
+            </div>
           </div>
         </div>
       )}

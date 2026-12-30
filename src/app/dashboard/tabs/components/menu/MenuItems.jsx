@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaBullhorn,
   FaChevronLeft,
@@ -34,6 +34,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { FaGripVertical } from "react-icons/fa";
 import Image from "next/image";
 import GenericModal from "@/components/GenericModal";
+import { fluid } from "@/lib/fluid";
 import { useCartContext } from "@/contexts/CartContext";
 import { supabase } from "@/lib/supabaseClient";
 import useMenu from "@/hooks/useMenu";
@@ -116,6 +117,10 @@ function ItemActionsMenu({
   const menuRef = useRef(null);
   const [pos, setPos] = useState(null);
   const [ready, setReady] = useState(false);
+  const attach = useCallback((node) => {
+    menuRef.current = node;
+    return fluid(node);
+  }, []);
 
   useLayoutEffect(() => {
     function updatePosition() {
@@ -159,7 +164,7 @@ function ItemActionsMenu({
         viewportWidth - menuRect.width - margin,
       );
 
-      setPos({ top, left });
+      setPos({ top, left, up: top < anchorRect.top });
       setReady(true);
     }
 
@@ -212,15 +217,17 @@ function ItemActionsMenu({
 
   return createPortal(
     <div
-      ref={menuRef}
+      ref={attach}
+      // só anima depois de posicionado: a escala mudaria a medida
+      className={`rounded-xl ${ready ? "fluid-pop" : ""}`}
       style={{
         position: "fixed",
         top: pos ? pos.top : -9999,
         left: pos ? pos.left : -9999,
+        "--fluid-origin": pos?.up ? "bottom right" : "top right",
         visibility: ready ? "visible" : "hidden",
         backgroundColor: menuBg,
         border: `1px solid ${borderColor}`,
-        borderRadius: 8,
         overflow: "hidden",
         boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
         zIndex: 9999,
@@ -278,7 +285,7 @@ function SearchableSelect({
 
       {open && (
         <div
-          className="absolute z-50 -top-1 mt-1 w-full rounded-xl border border-translucid bg-brand-surface shadow-lg overflow-hidden"
+          className="fluid-pop absolute z-50 -top-1 mt-1 w-full rounded-xl border border-translucid bg-brand-surface shadow-lg overflow-hidden"
           style={{ maxHeight: 260 }}
         >
           <div className="border-b bg-[var(--translucid)] border-[var(--translucid)]">
@@ -465,6 +472,19 @@ function SortableMenuItem({
     disabled: overlay,
   });
 
+  // item excluído fecha a altura em vez de sumir (a cópia do arraste fica de fora)
+  const attach = useCallback(
+    (node) => {
+      setNodeRef(node);
+      const leave = overlay ? undefined : fluid(node);
+      return () => {
+        setNodeRef(null);
+        leave?.();
+      };
+    },
+    [setNodeRef, overlay],
+  );
+
   const [menuOpen, setMenuOpen] = useState(false);
   const menuBtnRef = useRef(null);
 
@@ -487,7 +507,7 @@ function SortableMenuItem({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="flex gap-1 items-stretch">
+    <div ref={attach} style={style} className={`flex gap-1 items-stretch ${overlay ? "" : "fluid-expand fluid-item"}`}>
       <button
         type="button"
         {...dragHandleProps}
@@ -790,6 +810,11 @@ export default function MenuItems({
   const [sortCollapsed, setSortCollapsed] = useState({});
   // item sendo arrastado (prévia do DragOverlay) e estado antes do arraste
   const [draggingItem, setDraggingItem] = useState(null);
+  // no arraste o item troca de categoria a toda hora: sem animação de saída (src/lib/fluid.js)
+  useLayoutEffect(() => {
+    document.body.toggleAttribute("data-dragging", !!draggingItem);
+    return () => document.body.removeAttribute("data-dragging");
+  }, [draggingItem]);
   const dragBeforeRef = useRef(null);
   // evita loop de onDragOver trocando de categoria várias vezes no mesmo frame
   const crossMoveLockRef = useRef(false);
@@ -2952,7 +2977,7 @@ export default function MenuItems({
           </button>
 
           {toolsOpen && (
-            <div className="flex flex-wrap gap-2 mt-2">
+            <div ref={fluid} className="fluid-expand flex flex-wrap gap-2 mt-2">
               {[
                 { label: "Ordenar itens", Icon: FaSort, onClick: openSortModal },
                 { label: "Combos", Icon: FaLayerGroup, onClick: () => setCombosModalOpen(true), locked: !hasPlusPermissions },
@@ -3381,7 +3406,7 @@ export default function MenuItems({
             </div>
 
             {!collapsedCategories[cat.id] && (
-              <>
+              <div ref={fluid} className="fluid-expand">
                   <SortableContext
                     items={(cat.menu_items || []).map((it) => it.id)}
                     strategy={verticalListSortingStrategy}
@@ -3452,7 +3477,7 @@ export default function MenuItems({
                     + Adicionar item
                   </button>
                 )}
-              </>
+              </div>
             )}
           </div>
         ))}

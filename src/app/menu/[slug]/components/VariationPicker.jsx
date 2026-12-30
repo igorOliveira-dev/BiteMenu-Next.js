@@ -29,7 +29,7 @@ export default function VariationPicker({ variations, selected, onSelect, curren
               type="button"
               disabled={!onSelect}
               onClick={() => onSelect?.(i)}
-              className={`flex items-center justify-between rounded-xl px-3 py-2 text-left ${onSelect ? "cursor-pointer" : ""}`}
+              className={`flex items-center justify-between rounded-xl px-3 py-2 text-left transition ${onSelect ? "cursor-pointer" : ""}`}
               style={{
                 color: foreground,
                 border: `1px solid ${isSelected ? accent : `${gray}55`}`,

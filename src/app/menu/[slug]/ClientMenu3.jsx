@@ -169,7 +169,7 @@ export default function ClientMenu3({ menu: rawMenu, ownerPhone, ownerRole, demo
                 {starredItems.map((it) => (
                   <div
                     key={it.id}
-                    className="shrink-0 basis-[65%] xs:basis-[45%] sm:basis-[34%] md:basis-[27%] xl:basis-[22.5%] snap-start cursor-pointer rounded-2xl overflow-hidden relative"
+                    className="fluid-press shrink-0 basis-[65%] xs:basis-[45%] sm:basis-[34%] md:basis-[27%] xl:basis-[22.5%] snap-start cursor-pointer rounded-2xl overflow-hidden relative"
                     style={{ backgroundColor: translucidToUse }}
                     onClick={() => handleItemClick(it)}
                   >
@@ -252,7 +252,7 @@ export default function ClientMenu3({ menu: rawMenu, ownerPhone, ownerRole, demo
                     {visibleItems.map((it) => (
                       <div
                         key={it.id}
-                        className="rounded-2xl overflow-hidden cursor-pointer flex flex-col"
+                        className="fluid-press rounded-2xl overflow-hidden cursor-pointer flex flex-col"
                         style={{ backgroundColor: translucidToUse, border: "1px solid rgba(255,255,255,0.07)" }}
                         onClick={() => handleItemClick(it)}
                       >

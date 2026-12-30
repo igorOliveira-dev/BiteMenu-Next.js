@@ -9,6 +9,7 @@ import Image from "next/image";
 import { FaMagic, FaPaperPlane, FaShoppingCart } from "react-icons/fa";
 import { useCartContext } from "@/contexts/CartContext";
 import { stockError, addonName } from "@/lib/stock";
+import { fluid } from "@/lib/fluid";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { supabaseImg } from "@/lib/imageUtils";
 import { getContrastTextColor } from "@/utils/color";
@@ -194,13 +195,14 @@ export default function AiAttendant({ menu, ownerRole, canShowPromoPrice, storeO
 
   const panel = (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
+      ref={fluid}
+      className="fluid-overlay fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
       style={vp ? { top: vp.top, height: vp.height, bottom: "auto" } : undefined}
       role="dialog" aria-modal="true" aria-label="Atendente virtual">
       <div className="absolute inset-0 bg-black/45" onClick={() => setOpen(false)} />
       <div
-        className="relative w-full max-w-[440px] sm:max-w-[600px] h-[min(700px,100%)] sm:h-[min(820px,100%)] rounded-3xl flex flex-col overflow-hidden shadow-2xl"
-        style={{ backgroundColor: bgColor, color: foreground, animation: "fadeSlideIn .22s ease-out" }}
+        className="fluid-panel relative w-full max-w-[440px] sm:max-w-[600px] h-[min(700px,100%)] sm:h-[min(820px,100%)] rounded-3xl flex flex-col overflow-hidden shadow-2xl"
+        style={{ backgroundColor: bgColor, color: foreground }}
       >
         {/* Cabeçalho */}
         <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: translucid }}>

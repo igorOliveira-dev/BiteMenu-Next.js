@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fluid } from "@/lib/fluid";
 import {
   FaArrowDown,
   FaArrowLeft,
@@ -504,7 +505,7 @@ function PreviewModal({ slug, draft, onClose, onPublish, canPublish, saving }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/70 backdrop-blur-sm p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Prévia do cardápio">
+    <div ref={fluid} className="fluid-overlay fixed inset-0 z-50 flex flex-col bg-black/70 backdrop-blur-sm p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Prévia do cardápio">
       <div className="flex flex-wrap items-center gap-2 pb-2 sm:pb-4">
         <div className="flex gap-1 rounded-full bg-black/40 p-1">
           {[

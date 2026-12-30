@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import { FaEye, FaMagic, FaPaperPlane, FaTimes } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
 import useMenu, { updateCachedMenu } from "@/hooks/useMenu";
@@ -665,13 +666,12 @@ export default function AiAssistant({ localState, onApply, raised = false, showB
 
       {open && (
         <div
-          className="fixed inset-0 z-[101] flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm"
-          style={{ animation: "ai-fade .2s ease-out" }}
+          ref={fluid}
+          className="fluid-overlay fixed inset-0 z-[101] flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}
         >
           <div
-            className="relative flex h-[min(680px,calc(100dvh-24px))] w-[min(560px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-[var(--translucid)] bg-[var(--background)] text-[var(--foreground)] shadow-2xl"
-            style={{ animation: "ai-pop .25s ease-out" }}
+            className="fluid-panel relative flex h-[min(680px,calc(100dvh-24px))] w-[min(560px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-[var(--translucid)] bg-[var(--background)] text-[var(--foreground)] shadow-2xl"
           >
             {/* faixa vermelha fina no topo */}
             <div className="h-1 bg-brand-gradient" />
@@ -839,14 +839,12 @@ export default function AiAssistant({ localState, onApply, raised = false, showB
       )}
 
       <style>{`
-        @keyframes ai-fade { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes ai-pop { from { opacity: 0; transform: scale(.98) translateY(6px) } to { opacity: 1; transform: none } }
         @keyframes ai-rise { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
         @keyframes ai-dot { 0%, 80%, 100% { transform: scale(.6); opacity: .4 } 40% { transform: scale(1); opacity: 1 } }
       `}</style>
 
       {previewIndex !== null && menu?.slug && (
-        <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-black/70 p-4">
+        <div ref={fluid} className="fluid-overlay fixed inset-0 z-[110] flex flex-col items-center justify-center bg-black/70 p-4">
           <p className="mb-3 text-sm text-white">Preview: assim vai ficar o seu cardápio</p>
           <div
             style={{ width: PREVIEW_W * previewScale, height: PREVIEW_H * previewScale }}

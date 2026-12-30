@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import { FaEllipsisVertical } from "react-icons/fa6";
 
 function findScrollParent(el) {
@@ -21,6 +22,10 @@ function ActionsMenuPanel({ anchorRef, onClose, children }) {
   const menuRef = useRef(null);
   const [pos, setPos] = useState(null);
   const [ready, setReady] = useState(false);
+  const attach = useCallback((node) => {
+    menuRef.current = node;
+    return fluid(node);
+  }, []);
 
   useLayoutEffect(() => {
     function updatePosition() {
@@ -57,7 +62,7 @@ function ActionsMenuPanel({ anchorRef, onClose, children }) {
       }
       left = Math.min(Math.max(left, margin), viewportWidth - menuRect.width - margin);
 
-      setPos({ top, left });
+      setPos({ top, left, up: top < anchorRect.top });
       setReady(true);
     }
 
@@ -106,15 +111,17 @@ function ActionsMenuPanel({ anchorRef, onClose, children }) {
 
   return createPortal(
     <div
-      ref={menuRef}
+      ref={attach}
+      // só anima depois de posicionado: a escala mudaria a medida
+      className={`rounded-xl ${ready ? "fluid-pop" : ""}`}
       style={{
         position: "fixed",
         top: pos ? pos.top : -9999,
         left: pos ? pos.left : -9999,
+        "--fluid-origin": pos?.up ? "bottom right" : "top right",
         visibility: ready ? "visible" : "hidden",
         backgroundColor: "var(--low-gray)",
         border: "1px solid var(--translucid)",
-        borderRadius: 8,
         overflow: "hidden",
         boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
         zIndex: 9999,

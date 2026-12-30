@@ -3,6 +3,12 @@
 @theme {
   --breakpoint-xs: 30rem;
   --breakpoint-xxs: 360px;
+
+  /* uma curva só para o site todo: vale para transition-*, ease-in-out e as animações de "Fluidez" */
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-duration: 220ms;
+  --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Novo padrão visual (alinhamento visual, paleta "granada e brasa") */
@@ -383,7 +389,7 @@ body:has(.public-menu) .bg-translucid,
   padding-block: 8px;
   border-radius: 999px;
   background-color: transparent;
-  transition: 0.3s;
+  transition: 0.3s var(--ease-fluid);
   &:hover {
     background-color: var(--translucid);
   }
@@ -401,7 +407,7 @@ body:has(.public-menu) .bg-translucid,
   padding-inline: 22px;
   background-color: var(--red);
   color: #fafafa;
-  transition: 0.3s;
+  transition: 0.3s var(--ease-fluid);
   border: 2px solid transparent;
   gap: 8px;
   font-weight: bold;
@@ -460,14 +466,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .cta-button:active,
 .custom-gray-button:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 .cta-button:disabled,
 .custom-gray-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
+  scale: none;
 }
 
 /* foco visível só na navegação por teclado; em @layer base pra não vencer os outline-none das telas */
@@ -549,7 +555,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   inset: 0;
   background-color: var(--high-translucid);
-  transition: 0.3s;
+  transition: 0.3s var(--ease-fluid);
   border-radius: 999px;
 }
 
@@ -562,7 +568,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   left: 3px;
   top: 3px;
   background-color: var(--foreground);
-  transition: 0.3s;
+  transition: 0.3s var(--ease-fluid);
   border-radius: 50%;
 }
 
@@ -603,17 +609,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
   to {
     stroke-dashoffset: -100;
-  }
-}
-
-@keyframes popInAnim {
-  from {
-    transform: scale(0.85);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
   }
 }
 
@@ -960,7 +955,7 @@ body:has(.brand-scope) {
   border: 1px solid var(--brand-fg);
   border-radius: 999px;
   font-weight: 700;
-  transition: 0.3s;
+  transition: 0.3s var(--ease-fluid);
   &:hover {
     background-color: var(--brand-line);
   }
@@ -1024,4 +1019,239 @@ body:has(.brand-scope) {
 @keyframes fadeSlideIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ---------- Fluidez ----------
+   Curvas e movimento do painel e do cardápio. Entrada em CSS; saída e origem do toque em src/lib/fluid.js.
+   As animações usam transform (os translate-* / scale-* do Tailwind são outras propriedades, não brigam). */
+
+/* Curvatura contínua (G2): expoente > 2 faz a curva nascer com curvatura zero, sem quina no encontro com a reta.
+   A superelipse "come" menos o canto, por isso o raio cresce 1,4x para parecer o mesmo tamanho.
+   Navegador sem corner-shape (Safari, Firefox) continua com o arredondado comum. */
+@supports (corner-shape: superellipse(1.5)) {
+  :root {
+    --radius-sm: 0.35rem;
+    --radius-md: 0.525rem;
+    --radius-lg: 0.7rem;
+    --radius-xl: 1.05rem;
+    --radius-2xl: 1.4rem;
+    --radius-3xl: 2.1rem;
+  }
+
+  .rounded,
+  [class*="rounded-"]:not([class*="rounded-full"]),
+  .bg-degraded-t-speckled,
+  .brand-card,
+  .brand-highlight,
+  .bm-card {
+    corner-shape: superellipse(1.5);
+  }
+
+  .rounded-card,
+  .bg-degraded-t-speckled,
+  .brand-card {
+    border-radius: 2.45rem;
+  }
+
+  /* pílulas: só as que têm texto (px-*). Círculo já é contínuo e viraria um quadrado arredondado */
+  .rounded-full[class*="px-"],
+  .cta-button,
+  .custom-gray-button,
+  .brand-line-button {
+    corner-shape: superellipse(1.15);
+  }
+}
+
+/* páginas que carregam do zero (<a href>) trocam com um esmaecer, sem piscar */
+@view-transition {
+  navigation: auto;
+}
+
+/* toque: botão afunda de leve e volta. Listas (aria-haspopup) ficam de fora: medem o próprio botão ao abrir */
+@layer base {
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    transition: scale 0.25s var(--ease-fluid);
+  }
+
+  button:active:not(:disabled, [aria-haspopup]) {
+    scale: 0.97;
+  }
+
+  button.w-full:active:not(:disabled, [aria-haspopup]) {
+    scale: 0.985;
+  }
+}
+
+.fluid-press {
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.3s var(--ease-fluid);
+  &:active {
+    scale: 0.98;
+  }
+}
+
+.fluid-overlay {
+  animation: fluidFade 0.28s var(--ease-fluid);
+  &[data-closing] {
+    pointer-events: none;
+    animation: fluidFadeOut 0.22s var(--ease-fluid) forwards;
+  }
+}
+
+.fluid-panel {
+  transform-origin: var(--fluid-x, 50%) var(--fluid-y, 50%);
+  animation: fluidGrow 0.4s var(--ease-fluid);
+  [data-closing] > & {
+    animation: fluidShrink 0.22s var(--ease-fluid) forwards;
+  }
+}
+
+/* listas e menus que abrem de um botão */
+.fluid-pop {
+  transform-origin: var(--fluid-origin, top);
+  animation: fluidPop 0.26s var(--ease-fluid);
+  &[data-closing] {
+    pointer-events: none;
+    animation: fluidPopOut 0.18s var(--ease-fluid) forwards;
+  }
+}
+
+/* conteúdo que empurra o que vem embaixo (categorias, ferramentas, itens) */
+.fluid-expand {
+  interpolate-size: allow-keywords;
+  animation: fluidFade 0.3s var(--ease-fluid);
+  @supports (interpolate-size: allow-keywords) {
+    animation: fluidExpand 0.34s var(--ease-fluid);
+  }
+  &[data-closing] {
+    pointer-events: none;
+    animation: fluidCollapse 0.28s var(--ease-fluid) forwards;
+  }
+}
+
+/* item de lista: entra esmaecendo (na carga são muitos de uma vez) e só fecha a altura ao sair */
+.fluid-item {
+  --fluid-gap: -0.5rem; /* desconta o gap-2 da lista, que some junto */
+}
+
+.fluid-expand.fluid-item:not([data-closing]) {
+  animation: fluidFade 0.3s var(--ease-fluid);
+}
+
+/* a cópia que sai não repete as animações de entrada do conteúdo */
+[data-closing] :not(.fluid-panel) {
+  animation: none !important;
+}
+
+/* troca de tela ou de etapa */
+.fluid-step {
+  animation: fluidRise 0.36s var(--ease-fluid);
+}
+
+/* telas com painel lateral fixo: transform num ancestral deslocaria o painel */
+.fluid-fade {
+  animation: fluidFade 0.32s var(--ease-fluid);
+}
+
+.fluid-toast {
+  animation: fluidToast 0.4s var(--ease-fluid);
+}
+
+/* número que muda (usar com key={valor}) */
+.fluid-tick {
+  display: inline-block;
+  animation: fluidTick 0.28s var(--ease-fluid);
+}
+
+/* destaque que desliza: src/hooks/useSlidingIndicator.js */
+.fluid-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition:
+    transform 0.42s var(--ease-fluid),
+    width 0.42s var(--ease-fluid),
+    height 0.42s var(--ease-fluid);
+}
+
+@keyframes fluidFade {
+  from { opacity: 0; }
+}
+
+@keyframes fluidFadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes fluidGrow {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes fluidShrink {
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes fluidPop {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes fluidPopOut {
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes fluidRise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes fluidToast {
+  from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+}
+
+@keyframes fluidTick {
+  from { opacity: 0.3; transform: translateY(0.35em); }
+}
+
+@keyframes fluidExpand {
+  from { height: 0; opacity: 0; overflow: hidden; }
+  99% { overflow: hidden; }
+}
+
+@keyframes fluidCollapse {
+  from { overflow: hidden; }
+  to { height: 0; min-height: 0; margin-block: 0 var(--fluid-gap, 0); padding-block: 0; opacity: 0; overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fluid-overlay,
+  .fluid-panel,
+  .fluid-pop,
+  .fluid-expand,
+  .fluid-expand.fluid-item:not([data-closing]),
+  .fluid-step,
+  .fluid-fade,
+  .fluid-toast,
+  .fluid-tick {
+    animation: none;
+  }
+
+  .fluid-pill,
+  .fluid-press,
+  button {
+    transition: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

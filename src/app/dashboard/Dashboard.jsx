@@ -37,6 +37,7 @@ import AddressUpdateModal from "./components/AddressUpdateModal";
 import PixOnlineModal from "./components/PixOnlineModal";
 import TestimonialConsentModal from "./components/TestimonialConsentModal";
 import QrCodeModal from "./tabs/components/menu/QrCodeModal";
+import useSlidingIndicator from "@/hooks/useSlidingIndicator";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
 import { FaChartLine, FaLifeRing, FaShieldAlt, FaChair, FaGlobe, FaMagic, FaPalette, FaLink, FaCalendarAlt, FaComments } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
@@ -321,10 +322,17 @@ const Dashboard = ({
     ...(CUSTOM_LAYOUT_ROLES.includes(profile?.role) ? [{ tab: "customLayout", label: "Layout personalizado", Icon: FaPalette, desktopOnly: true, extra: true }] : []),
   ];
 
+  // celular: abas que moram no menu "Mais opções"
+  const moreActive = ["chat", "schedule", "landing", "links", "attendant", "customLayout", "account"].includes(selectedTab);
+
   const navClass = (active) =>
-    `cursor-pointer w-full px-1 xxs:px-4 py-5 lg:py-3 [@media(max-height:820px)]:lg:py-2 lg:rounded-xl hover-bg-translucid transition-colors text-sm xs:text-base flex items-center gap-3 justify-center whitespace-nowrap ${
+    `relative cursor-pointer w-full px-1 xxs:px-4 py-5 lg:py-3 [@media(max-height:820px)]:lg:py-2 lg:rounded-xl transition-colors text-sm xs:text-base flex items-center gap-3 justify-center whitespace-nowrap ${
       collapsed ? "lg:px-0" : "lg:justify-start lg:px-3"
-    } ${active ? "bg-brand-gradient bg-brand-gradient-soft text-white font-semibold" : ""}`;
+    } ${active ? "text-white font-semibold" : "hover-bg-translucid"}`;
+
+  // destaque da aba ativa: um só, que desliza entre os itens (embaixo no celular, à esquerda no computador)
+  const nav = useSlidingIndicator([selectedTab, extrasOpen, collapsed, navItems.length]);
+  const tablesNav = useSlidingIndicator([selectedTab, tablesView]);
 
   const drawerItemClass = (active) =>
     `cursor-pointer w-full px-4 py-3 rounded-xl hover-bg-translucid transition-colors flex items-center gap-3 text-left ${
@@ -361,8 +369,10 @@ const Dashboard = ({
     <div className="flex w-[100dvw] pt-[85px] items-center lg:items-start lg:h-[calc(100dvh-110px)] lg:flex-row flex-col-reverse items-center">
       <div className="flex items-center">
         <aside
-          className={`max-lg:fixed max-lg:z-[60] max-lg:bottom-2 max-lg:inset-x-2 max-lg:mx-auto max-lg:w-auto max-lg:h-auto max-lg:rounded-2xl max-lg:bg-brand-surface/70 max-lg:backdrop-blur-md lg:m-2 lg:rounded-2xl lg:bg-brand-surface border border-brand-line h-full max-w-[812px] ${collapsed ? "lg:w-16" : "lg:w-60"} lg:transition-[width] lg:duration-200 flex flex-col justify-between items-stretch overflow-hidden lg:h-[calc(100dvh-110px)]`}
+          ref={nav.box}
+          className={`lg:relative max-lg:fixed max-lg:z-[60] max-lg:bottom-2 max-lg:inset-x-2 max-lg:mx-auto max-lg:w-auto max-lg:h-auto max-lg:rounded-2xl max-lg:bg-brand-surface/70 max-lg:backdrop-blur-md lg:m-2 lg:rounded-2xl lg:bg-brand-surface border border-brand-line h-full max-w-[812px] ${collapsed ? "lg:w-16" : "lg:w-60"} lg:transition-[width] lg:duration-300 flex flex-col justify-between items-stretch overflow-hidden lg:h-[calc(100dvh-110px)]`}
         >
+          <span ref={nav.pill} aria-hidden="true" style={{ opacity: 0 }} className="fluid-pill lg:rounded-xl bg-brand-gradient bg-brand-gradient-soft" />
           {/* Top section */}
           <div className="w-full flex lg:flex-col lg:gap-1 lg:p-2 lg:flex-1 lg:min-h-0">
             <button
@@ -382,6 +392,7 @@ const Dashboard = ({
                   onClick={() => setSelectedTab(tab)}
                   title={label}
                   aria-label={label}
+                  data-active={selectedTab === tab}
                   className={`${navClass(selectedTab === tab)} ${desktopOnly ? "max-lg:hidden" : ""}`}
                 >
                   <span className="relative shrink-0">
@@ -422,7 +433,7 @@ const Dashboard = ({
                         <FaChevronDown className={`text-[10px] transition-transform duration-200 ${extrasOpen ? "" : "-rotate-90"}`} />
                       </button>
                       {/* só as ferramentas rolam: as abas principais e o rodapé ficam sempre visíveis */}
-                      <div className="max-lg:hidden flex flex-col gap-1 min-h-0 overflow-y-auto scrollbar-none">
+                      <div data-pill-scroll className="max-lg:hidden flex flex-col gap-1 min-h-0 overflow-y-auto scrollbar-none">
                         {visibleExtras.map(renderItem)}
                       </div>
                     </>
@@ -435,7 +446,8 @@ const Dashboard = ({
               onClick={() => setIsOpen(true)}
               aria-label="Mais opções"
               aria-expanded={isOpen}
-              className={`${navClass(["chat", "schedule", "landing", "links", "attendant", "customLayout", "account"].includes(selectedTab))} lg:hidden`}
+              data-active={moreActive}
+              className={`${navClass(moreActive)} lg:hidden`}
             >
               <span className="relative shrink-0">
                 <FaBars className="text-lg" />
@@ -472,6 +484,7 @@ const Dashboard = ({
               onClick={() => setSelectedTab("account")}
               title="Conta"
               aria-label="Conta"
+              data-active={selectedTab === "account"}
               className={navClass(selectedTab === "account")}
             >
               <IconPessoa className="text-lg shrink-0" />
@@ -488,7 +501,7 @@ const Dashboard = ({
       >
         <UpsellBanner selectedTab={selectedTab} collapsed={collapsed} />
         {/* abas sem painel à direita: centralizadas em telas grandes (cada uma com a largura máxima que já usa) */}
-        <div className={selectedTab === "menu" ? "block" : "hidden"}>
+        <div className={selectedTab === "menu" ? "fluid-fade block" : "hidden"}>
           <Menu
             setSelectedTab={setSelectedTab}
             title={title}
@@ -510,19 +523,20 @@ const Dashboard = ({
           />
         </div>
         {selectedTab === "orders" && (
-          <div className="block">
+          <div className="fluid-fade block">
             <Orders chatEnabled={showChat} onChatRead={checkChat} openOrderId={openOrderId} setSelectedTab={setSelectedTab} reloadTrigger={reloadOrderTrigger} setOrderQuantityChangeTrigger={setOrderQuantityChangeTrigger} />
           </div>
         )}
         {selectedTab === "sales" && (
-          <div className="block mx-auto w-full max-w-[1056px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1056px]">
             <Sales setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "tables" && (
-          <div className="block mx-auto w-full max-w-[1024px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1024px]">
             <div className="px-4 pt-4 sm:px-6 sm:pt-6">
-              <div className="inline-flex gap-1 rounded-full border border-translucid p-1 text-sm">
+              <div ref={tablesNav.box} className="relative inline-flex gap-1 rounded-full border border-translucid p-1 text-sm">
+                <span ref={tablesNav.pill} aria-hidden="true" style={{ opacity: 0 }} className="fluid-pill rounded-full px-4 bg-brand-select" />
                 {[
                   ["tables", "Mesas"],
                   ["comandas", "Comandas"],
@@ -531,8 +545,9 @@ const Dashboard = ({
                     key={key}
                     onClick={() => setTablesView(key)}
                     aria-pressed={tablesView === key}
-                    className={`cursor-pointer rounded-full px-4 py-1.5 font-semibold transition ${
-                      tablesView === key ? "bg-brand-select text-white" : "color-gray hover:opacity-80"
+                    data-active={tablesView === key}
+                    className={`relative cursor-pointer rounded-full px-4 py-1.5 font-semibold transition ${
+                      tablesView === key ? "text-white" : "color-gray hover:opacity-80"
                     }`}
                   >
                     {label}
@@ -540,35 +555,37 @@ const Dashboard = ({
                 ))}
               </div>
             </div>
-            {tablesView === "tables" ? (
-              <Tables />
-            ) : (
-              <Comandas
-                onOpenOrder={(id) => {
-                  setOpenOrderId(id);
-                  setSelectedTab("orders");
-                }}
-              />
-            )}
+            <div key={tablesView} className="fluid-step">
+              {tablesView === "tables" ? (
+                <Tables />
+              ) : (
+                <Comandas
+                  onOpenOrder={(id) => {
+                    setOpenOrderId(id);
+                    setSelectedTab("orders");
+                  }}
+                />
+              )}
+            </div>
           </div>
         )}
         {selectedTab === "stock" && (
-          <div className="block mx-auto w-full max-w-[1024px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1024px]">
             <Stock setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "whatsappMessage" && (
-          <div className="block mx-auto w-full max-w-[1200px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1200px]">
             <WhatsappMessage setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "salesDashboard" && (
-          <div className="block mx-auto w-full max-w-[1116px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1116px]">
             <SalesDashboard setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "configMenu" && (
-          <div className="block mx-auto w-full max-w-[1096px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1096px]">
             <ConfigMenu
               setSelectedTab={setSelectedTab}
               title={title}
@@ -591,37 +608,37 @@ const Dashboard = ({
           </div>
         )}
         {selectedTab === "account" && (
-          <div className="block mx-auto w-full max-w-[812px]">
+          <div className="fluid-step block mx-auto w-full max-w-[812px]">
             <Account setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "kitchen" && menu && (
-          <div className="block pt-2">
+          <div className="fluid-step block pt-2">
             <Kitchen menu={menu} reloadTrigger={reloadOrderTrigger} onBack={() => setSelectedTab("orders")} />
           </div>
         )}
         {selectedTab === "delivery" && menu && (
-          <div className="block pt-2">
+          <div className="fluid-step block pt-2">
             <Delivery menu={menu} reloadTrigger={reloadOrderTrigger} onBack={() => setSelectedTab("orders")} />
           </div>
         )}
         {selectedTab === "team" && (
-          <div className="block mx-auto w-full max-w-[812px]">
+          <div className="fluid-step block mx-auto w-full max-w-[812px]">
             <Team setSelectedTab={setSelectedTab} />
           </div>
         )}
         {selectedTab === "landing" && LANDING_ROLES.includes(profile?.role) && (
-          <div className="block mx-auto w-full max-w-[1400px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1400px]">
             <Landing />
           </div>
         )}
         {selectedTab === "chat" && showChat && (
-          <div className="mx-auto h-full w-full max-w-[1100px]">
+          <div className="fluid-step mx-auto h-full w-full max-w-[1100px]">
             <Chat onRead={checkChat} />
           </div>
         )}
         {selectedTab === "schedule" && showSchedule && (
-          <div className="block mx-auto w-full max-w-[1024px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1024px]">
             <Schedule
               onOpenOrder={(id) => {
                 setOpenOrderId(id);
@@ -631,22 +648,22 @@ const Dashboard = ({
           </div>
         )}
         {selectedTab === "links" && LINKTREE_ROLES.includes(profile?.role) && (
-          <div className="block mx-auto w-full max-w-[1100px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1100px]">
             <Linktree />
           </div>
         )}
         {selectedTab === "attendant" && ATTENDANT_ROLES.includes(profile?.role) && (
-          <div className="block mx-auto w-full max-w-[812px]">
+          <div className="fluid-step block mx-auto w-full max-w-[812px]">
             <Attendant />
           </div>
         )}
         {selectedTab === "customLayout" && CUSTOM_LAYOUT_ROLES.includes(profile?.role) && (
-          <div className="block mx-auto w-full max-w-[1100px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1100px]">
             <CustomLayout />
           </div>
         )}
         {selectedTab === "planDetails" && (
-          <div className="block mx-auto w-full max-w-[1040px]">
+          <div className="fluid-step block mx-auto w-full max-w-[1040px]">
             <PlanDetails setSelectedTab={setSelectedTab} />
           </div>
         )}
@@ -703,7 +720,7 @@ const Dashboard = ({
 
       {/* Menu lateral (mobile) ao clicar no hamburger */}
       <div
-        className={`lg:hidden fixed inset-0 z-[155] bg-black/50 backdrop-blur-sm transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        className={`lg:hidden fixed inset-0 z-[155] bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         onClick={() => setIsOpen(false)}
         aria-hidden="true"
       />
@@ -715,7 +732,7 @@ const Dashboard = ({
         onTouchEnd={onDrawerTouchEnd}
         onTouchCancel={onDrawerTouchEnd}
         style={dragX ? { transform: `translateX(${dragX}px)`, transition: "none" } : undefined}
-        className={`lg:hidden fixed inset-y-0 right-0 z-[156] w-[85vw] max-w-[320px] bg-brand-surface border-l border-brand-line shadow-2xl flex flex-col transition-transform duration-200 touch-pan-y ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`lg:hidden fixed inset-y-0 right-0 z-[156] w-[85vw] max-w-[320px] bg-brand-surface border-l border-brand-line flex flex-col transition-transform duration-350 touch-pan-y ${isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between px-4 h-16 border-b border-brand-line">
           <span className="font-semibold">Menu</span>

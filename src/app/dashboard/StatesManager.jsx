@@ -726,7 +726,7 @@ export default function StatesManager({
         ${selectedTab === "menu" || selectedTab === "configMenu" ? "" : "hidden"}
         `}
       >
-        <div className="bg-brand-surface border border-translucid text-[var(--foreground)] p-4 rounded-2xl shadow-lg xs:w-[340px]">
+        <div className="fluid-step bg-brand-surface border border-translucid text-[var(--foreground)] p-4 rounded-2xl shadow-lg xs:w-[340px]">
           <div className="flex justify-between items-center">
             <strong>Alterações não salvas</strong>
             <span className="text-sm">{changedFields.length}</span>

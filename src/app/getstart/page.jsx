@@ -164,7 +164,7 @@ function ProgressBar({ currentStep, onJump }) {
 
 function StepCard({ step, title, description, children }) {
   return (
-    <div className="w-full" style={{ animation: "fadeSlideIn 0.3s ease" }}>
+    <div className="w-full" style={{ animation: "fadeSlideIn 0.36s var(--ease-fluid)" }}>
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-eyebrow mb-2">
         Passo {step} de {STEPS.length}
       </p>

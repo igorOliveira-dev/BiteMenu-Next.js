@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { FaBolt, FaCheck, FaCreditCard, FaBarcode, FaRegCopy, FaExchangeAlt, FaShieldAlt, FaTimes } from "react-icons/fa";
 import { MdPix } from "react-icons/md";
 import LogoTip from "../../../../public/LogoTipo-sem-fundo.png";
+import { fluid } from "@/lib/fluid";
 import { legacyNotice, LEGACY_COUPONS } from "@/lib/legacyPlan";
 import { plans } from "@/consts/Plans";
 
@@ -137,7 +138,7 @@ export default function LegacyPlanModal({ profile }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[160] bg-[var(--background)] overflow-y-auto" role="dialog" aria-modal="true">
+    <div ref={fluid} className="fluid-overlay fixed inset-0 z-[160] bg-[var(--background)] overflow-y-auto" role="dialog" aria-modal="true">
       <button
         type="button"
         onClick={close}
