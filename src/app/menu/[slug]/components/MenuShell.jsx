@@ -72,8 +72,8 @@ function SpecialHoursNotice({ m }) {
   return (
     // celular: largura toda no topo; telas maiores: canto superior direito, como notificação
     <div
-      className="fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none sm:justify-end sm:px-5"
-      style={{ top: "max(12px, env(safe-area-inset-top))", animation: "popInAnim 250ms ease-out" }}
+      className="fluid-toast fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none sm:justify-end sm:px-5"
+      style={{ top: "max(12px, env(safe-area-inset-top))" }}
     >
       <div
         role="status"
@@ -104,7 +104,7 @@ function SpecialHoursNotice({ m }) {
           touchAction: "pan-y",
           transform: `translateX(${dx}px)`,
           opacity: 1 - Math.min(Math.abs(dx) / 200, 0.7),
-          transition: dragging ? "none" : "transform 200ms ease, opacity 200ms ease",
+          transition: dragging ? "none" : "transform 300ms var(--ease-fluid), opacity 300ms var(--ease-fluid)",
         }}
       >
         <div className="flex items-start gap-3 p-3">
@@ -251,6 +251,8 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
     setCheckoutSignal,
   } = m;
 
+  const cartCount = typeof cart.totalItems === "function" ? cart.totalItems(menu?.id) : 0;
+
   return (
     <>
       <SpecialHoursNotice m={m} />
@@ -264,7 +266,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
             right: "20px",
             bottom: "20px",
             zIndex: 40,
-            transition: "bottom 0.2s ease-in-out",
+            transition: "bottom 0.3s var(--ease-fluid)",
           }}
           className="flex items-center gap-2"
         >
@@ -287,7 +289,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
           )}
           <button
             onClick={openCart}
-            className={`cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-full font-bold transition-transform duration-200 hover:opacity-90 ${
+            className={`cursor-pointer flex items-center gap-2 px-5 py-2.5 rounded-full font-bold transition duration-300 hover:opacity-90 ${
               animateCart ? "scale-110" : "scale-100"
             }`}
             style={{ backgroundColor: menu.details_color, color: getContrastTextColor(menu.details_color) }}
@@ -295,7 +297,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
           >
             <span>Carrinho</span>
             <FaShoppingCart />
-            <span>{typeof cart.totalItems === "function" ? cart.totalItems(menu?.id) : 0}</span>
+            <span key={cartCount} className="fluid-tick">{cartCount}</span>
           </button>
         </div>
       ) : null}
@@ -526,7 +528,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
                                   return (
                                     <div
                                       key={c.id}
-                                      className="flex items-center justify-between gap-3 rounded-2xl pl-4 pr-2 py-2"
+                                      className="flex items-center justify-between gap-3 rounded-2xl pl-4 pr-2 py-2 transition"
                                       style={{
                                         backgroundColor: n > 0 ? "#16a34a44" : translucidToUse,
                                         color: foregroundToUse,
@@ -553,7 +555,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
                                             >
                                               <FaMinus size={12} />
                                             </button>
-                                            <span className="w-6 text-center font-semibold tabular-nums">{n}</span>
+                                            <span key={n} className="fluid-tick w-6 text-center font-semibold tabular-nums">{n}</span>
                                           </>
                                         )}
                                         <button
@@ -583,7 +585,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
                                     key={c.id}
                                     type="button"
                                     onClick={() => toggleOptionChoice(g, c)}
-                                    className="flex flex-col items-center justify-center rounded-full cursor-pointer px-4 py-2 min-w-[120px] text-center"
+                                    className="flex flex-col items-center justify-center rounded-full cursor-pointer px-4 py-2 min-w-[120px] text-center transition"
                                     style={{
                                       backgroundColor: boxBg,
                                       color: foregroundToUse,
@@ -621,7 +623,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
                 >
                   <FaMinus />
                 </button>
-                <span className="text-xl " style={{ color: foregroundToUse }}>
+                <span key={quantity} className="fluid-tick text-xl" style={{ color: foregroundToUse }}>
                   {quantity}
                 </span>
                 <button
@@ -653,7 +655,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
           className="fixed inset-0 z-[200] flex items-center justify-center"
           style={{
             backgroundColor: imagePreviewVisible ? "rgba(0,0,0,0.82)" : "rgba(0,0,0,0)",
-            transition: "background-color 220ms ease",
+            transition: "background-color 220ms var(--ease-fluid)",
           }}
         >
           <div
@@ -666,7 +668,7 @@ export default function MenuShell({ m, ownerPhone, ownerRole }) {
               height: "min(88vw, 420px)",
               transform: imagePreviewVisible ? "translate(-50%, -50%) scale(1)" : "translate(-50%, -50%) scale(0.85)",
               opacity: imagePreviewVisible ? 1 : 0,
-              transition: "transform 220ms ease, opacity 220ms ease",
+              transition: "transform 220ms var(--ease-fluid), opacity 220ms var(--ease-fluid)",
             }}
           >
             <div

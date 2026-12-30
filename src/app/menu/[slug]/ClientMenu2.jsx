@@ -159,7 +159,7 @@ export default function ClientMenu2({ menu: rawMenu, ownerPhone, ownerRole, demo
                 {starredItems.map((it) => (
                   <div
                     key={it.id}
-                    className="min-w-[220px] max-w-[220px] snap-start cursor-pointer rounded-2xl overflow-hidden"
+                    className="fluid-press min-w-[220px] max-w-[220px] snap-start cursor-pointer rounded-2xl overflow-hidden"
                     style={{ backgroundColor: translucidToUse }}
                     onClick={() => handleItemClick(it)}
                   >
@@ -244,7 +244,7 @@ export default function ClientMenu2({ menu: rawMenu, ownerPhone, ownerRole, demo
                     {visibleItems.map((it) => (
                       <div
                         key={it.id}
-                        className="flex items-center justify-between gap-4 py-4 cursor-pointer group border-b min-h-[170px]"
+                        className="fluid-press flex items-center justify-between gap-4 py-4 cursor-pointer group border-b min-h-[170px]"
                         style={{ borderColor: translucidToUse }}
                         onClick={() => handleItemClick(it)}
                       >

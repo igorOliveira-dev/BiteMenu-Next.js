@@ -73,7 +73,7 @@ export default function ClientMenuCustom({ menu: rawMenu, ownerPhone, ownerRole,
       {items.map((it) => (
         <div
           key={it.id}
-          className="bm-item"
+          className="bm-item fluid-press"
           role="button"
           tabIndex={0}
           onClick={() => handleItemClick(it)}

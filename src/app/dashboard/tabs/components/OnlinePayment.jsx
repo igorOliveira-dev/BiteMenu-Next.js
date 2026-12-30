@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import { supabase } from "@/lib/supabaseClient";
 import { useAlert } from "@/providers/AlertProvider";
 import { useConfirm } from "@/providers/ConfirmProvider";
@@ -183,7 +184,7 @@ const PIX_KEY_TYPES = [
 // Tela cheia por cima do painel (cadastro e "Minha conta de recebimentos")
 function FullScreen({ title, onClose, children }) {
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--background)]">
+    <div ref={fluid} className="fluid-overlay fixed inset-0 z-50 overflow-y-auto bg-[var(--background)]">
       <div className="mx-auto max-w-2xl px-4 py-6">
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-lg font-bold">{title}</h2>

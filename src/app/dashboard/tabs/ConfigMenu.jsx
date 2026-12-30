@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import {
   FaChevronLeft,
   FaChevronDown,
@@ -527,6 +528,7 @@ function SearchSelect({ value, onChange, options, display, placeholder, emptyTex
         ref={btnRef}
         type="button"
         onClick={() => (open ? closeMenu() : openMenu())}
+        aria-haspopup="listbox"
         className={cx(INPUT_CLASS, "flex cursor-pointer items-center justify-between")}
       >
         <span className="truncate">{display}</span>
@@ -539,7 +541,8 @@ function SearchSelect({ value, onChange, options, display, placeholder, emptyTex
           <>
             <div className="fixed inset-0 z-[998]" onMouseDown={closeMenu} />
             <div
-              className="fixed z-[999] overflow-hidden rounded-xl border border-[var(--low-gray)] bg-[var(--background)] text-[var(--foreground)] shadow-xl"
+              ref={fluid}
+              className="fluid-pop fixed z-[999] overflow-hidden rounded-xl border border-[var(--low-gray)] bg-[var(--background)] text-[var(--foreground)] shadow-xl"
               style={{ left: rect.left, top: rect.bottom + 6, width: rect.width }}
             >
               <input

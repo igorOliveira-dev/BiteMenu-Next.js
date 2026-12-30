@@ -8,6 +8,7 @@ Planos, tarefas e SQL manual do Supabase, separados por funcionalidade. O SQL da
 | `descobrir/` | Tela Descobrir, endereço e histórico do cliente no banco: plano, tarefas, avaliações, registro de mudanças, status de Descobrir no banner do painel (`descobrir-status-*`) e SQL (`descobrir.sql`, `profile-address.sql`, `orders-customer.sql`) |
 | `login-usuario/` | Conta de cliente separada da de dono: plano, tarefas e SQL (`account-type.sql`, `account-type-menu-guard.sql`, `profile-cep.sql`) |
 | `identidade-visual/` | Nova identidade visual (em andamento): `plan.md`, `todo.md` e o resumo |
+| `fluidez/` | Movimento e curvas G2 do painel e do cardápio (modais, abas, compra, edição): resumo de como usar |
 | `landing-login/` | Botão "Entrar" no navbar da landing e fechamento da identidade visual: plano e tarefas |
 | `cardapio-visual/` | Identidade visual nos elementos do cardápio público (3 layouts e carrinho): plano, tarefas e resumo |
 | `cta-conta/` | Convite para o visitante criar conta de cliente no checkout do cardápio: plano e tarefas |

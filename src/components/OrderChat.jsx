@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaComments } from "react-icons/fa";
 import ChatThread from "@/components/ChatThread";
+import { fluid } from "@/lib/fluid";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
 
 export default function OrderChat({ orderId, side, title, unread = 0, onRead, className }) {
@@ -45,14 +46,15 @@ export default function OrderChat({ orderId, side, title, unread = 0, onRead, cl
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-6"
+            ref={fluid}
+            className="fluid-overlay fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-6"
             style={vp ? { top: vp.top, height: vp.height, bottom: "auto" } : undefined}
             role="dialog"
             aria-modal="true"
             aria-label={`Conversa: ${title}`}
           >
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
-            <div className="relative flex h-[min(640px,100%)] w-full max-w-[480px] flex-col overflow-hidden rounded-2xl border border-brand-line bg-brand-surface shadow-2xl">
+            <div className="fluid-panel relative flex h-[min(640px,100%)] w-full max-w-[480px] flex-col overflow-hidden rounded-2xl border border-brand-line bg-brand-surface shadow-2xl">
               <div className="flex items-center gap-3 border-b border-brand-line px-4 py-3">
                 <FaComments className="shrink-0 text-brand-select" />
                 <p className="min-w-0 flex-1 truncate font-semibold">{title}</p>

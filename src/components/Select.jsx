@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { fluid } from "@/lib/fluid";
 import { FaCheck, FaChevronDown } from "react-icons/fa";
 
 // Dropdown do Bite Menu no lugar do <select> nativo (a lista nativa ficava branca no tema escuro e fora do visual).
@@ -28,6 +29,14 @@ export default function Select({
   const [pos, setPos] = useState(null);
   const btnRef = useRef(null);
   const listRef = useRef(null);
+  const attachList = useCallback((node) => {
+    listRef.current = node;
+    const leave = fluid(node);
+    return () => {
+      leave?.();
+      listRef.current = null;
+    };
+  }, []);
 
   const selected = options.find((o) => String(o.value) === String(current));
 
@@ -131,10 +140,10 @@ export default function Select({
         pos &&
         createPortal(
           <ul
-            ref={listRef}
+            ref={attachList}
             role="listbox"
-            style={pos}
-            className="fixed z-[999] overflow-y-auto rounded-xl border border-[var(--low-gray)] bg-[var(--background)] py-1 text-[var(--foreground)] shadow-xl"
+            style={{ ...pos, "--fluid-origin": pos.bottom === undefined ? "top" : "bottom" }}
+            className="fluid-pop fixed z-[999] overflow-y-auto rounded-xl border border-[var(--low-gray)] bg-[var(--background)] py-1 text-[var(--foreground)] shadow-xl"
           >
             {options.map((o, i) => {
               const isSel = String(o.value) === String(current);
