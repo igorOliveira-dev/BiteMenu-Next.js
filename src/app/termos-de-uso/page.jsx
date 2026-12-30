@@ -11,7 +11,7 @@ const page = () => {
       <div className="max-w-2xl flex flex-col gap-6 p-4 pt-12">
         <h1 className="default-h1">Termos de Uso – Bite Menu</h1>
 
-        <p>Última atualização: 05/11/2026</p>
+        <p>Última atualização: 30/12/2026</p>
 
         <p>
           Bem-vindo ao <strong>Bite Menu</strong>, plataforma operada por{" "}
@@ -129,7 +129,8 @@ const page = () => {
           <ul className="list-disc ml-6">
             <li>
               <strong>Free (Gratuito):</strong> sem custo, sem prazo de expiração, sem necessidade de cartão de crédito.
-              Inclui cardápio digital, controle de pedidos, controle de vendas, com limite de 20 itens e 4 categorias.
+              Inclui cardápio digital, controle de pedidos, controle de vendas, com limite de 20 itens e 4 categorias e, a partir de
+              29/01/2027, de 30 pedidos por mês no painel.
             </li>
             <li>
               <strong>Plus (R$ 29,90/mês ou R$ 299,00/ano):</strong> inclui todos os recursos do Free, com limite ampliado para 50 itens e 10
@@ -152,8 +153,15 @@ const page = () => {
             ativos.
           </p>
           <p>
-            Não há limite de quantidade de pedidos recebidos em nenhum plano. Os limites dos planos referem-se exclusivamente
-            à quantidade de itens e categorias do cardápio digital e ao acesso a determinadas funcionalidades.
+            A partir de 29/01/2027, o plano Free inclui até 30 pedidos por mês no painel, contados por mês do calendário, no
+            horário de Brasília. Os pedidos acima desse limite continuam podendo ser enviados pelo consumidor ao WhatsApp do
+            estabelecimento, mas seus itens e endereço ficam disponíveis no painel apenas com a contratação de um plano pago.
+            Pedidos de mesa, de comanda e registrados no balcão pelo estabelecimento não entram na contagem. Os pedidos
+            recebidos antes de 29/01/2027 não são bloqueados, mas os de janeiro de 2027 entram na contagem daquele mês.
+          </p>
+          <p>
+            Os planos pagos não têm limite de quantidade de pedidos. Os demais limites dos planos referem-se à quantidade de
+            itens, categorias e mesas e ao acesso a determinadas funcionalidades.
           </p>
           <p>
             Você pode verificar os detalhes de cada plano a qualquer momento em{" "}

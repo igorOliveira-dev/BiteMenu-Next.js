@@ -11,7 +11,7 @@ const page = () => {
       <div className="max-w-2xl flex flex-col gap-6 p-4 pt-12">
         <h1 className="default-h1">Política de Privacidade – Bite Menu</h1>
 
-        <p>Última atualização: 05/11/2026</p>
+        <p>Última atualização: 30/12/2026</p>
 
         <p>
           O <strong>Bite Menu</strong>, operado por <strong>BITE MENU TECNOLOGIA LTDA</strong>, inscrita no CNPJ
@@ -72,6 +72,7 @@ const page = () => {
             <li>Arquivos enviados, como logotipo e banner do cardápio;</li>
             <li>Dados dos cardápios criados (produtos, categorias, preços e configurações);</li>
             <li>Telefone de contato;</li>
+            <li>Quantidade de pedidos recebidos por mês, para aplicar os limites do plano contratado;</li>
             <li>Dados relacionados à assinatura dos planos Bite Menu (processados via ValidaPay);</li>
             <li>
               Quando o estabelecimento ativa o Pix online (seção 11.2): dados cadastrais da empresa e do sócio responsável

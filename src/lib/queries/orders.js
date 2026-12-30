@@ -41,3 +41,13 @@ export async function getOrdersSummary(supabase, menuId, filters = {}) {
 
   return { data, error };
 }
+
+// Pedidos contados por mês para o limite do Free: mês atual e os 3 anteriores (tasks/limite-pedidos)
+export async function listOrderUsage(supabase, menuId) {
+  return supabase
+    .from("order_usage")
+    .select("month, count")
+    .eq("menu_id", menuId)
+    .order("month", { ascending: false })
+    .limit(4);
+}

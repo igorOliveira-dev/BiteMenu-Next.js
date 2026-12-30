@@ -33,6 +33,7 @@ import SurveyBanner from "@/components/CustomBanner";
 import { LegacyPlanEndingBanner } from "@/components/LegacyPlanNotice";
 import BillingAlert from "../components/BillingAlert";
 import MenuImportNotice from "../components/MenuImportNotice";
+import FreeOrderLimitNotice from "../components/FreeOrderLimitNotice";
 import { getContrastTextColor as contrastText } from "@/utils/color";
 import { formatAddress } from "@/components/AddressFields";
 
@@ -468,6 +469,7 @@ const Menu = (props) => {
         >
           {/* ESPAÇO PARA BANNER!!! */}
           <BillingAlert onRegularize={() => setSelectedTab("planDetails")} className="my-2" />
+          <FreeOrderLimitNotice menuId={menu?.id} />
           <MenuImportNotice userId={profile?.id} />
           <LegacyPlanEndingBanner />
           <SurveyBanner />

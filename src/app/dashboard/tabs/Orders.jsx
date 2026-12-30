@@ -38,6 +38,9 @@ import useModalBackHandler from "@/hooks/useModalBackHandler";
 import useUser from "@/hooks/useUser";
 import { LOYALTY_ROLES, isLoyaltyOn, loyaltyState } from "@/lib/loyalty";
 import UpdatePlanModal from "./components/UpdatePlanModal";
+import FreeOrderLimitNotice from "../components/FreeOrderLimitNotice";
+import { goToPlan } from "../components/PlanLockNotice";
+import { FREE_ORDER_LIMIT, isOrderLocked } from "@/consts/freeOrderLimit";
 import { mapsUrl } from "@/components/AddressFields";
 import PrintDocumentButton, {
   AUTO_PRINT_KEY,
@@ -85,6 +88,45 @@ const serviceIcons = {
 
 const chipClass =
   "inline-flex items-center gap-1.5 rounded-full border border-translucid bg-[var(--translucid)] px-2.5 py-1 color-gray";
+
+// Só dígitos, com 55 quando o cliente digitou apenas DDD + número
+const whatsappLink = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length < 10) return null;
+  return `https://wa.me/${digits.length <= 11 ? `55${digits}` : digits}`;
+};
+
+// Pedido acima do limite do Free (tasks/limite-pedidos): no lugar dos itens. O contato fica visível porque o
+// cliente pode não ter enviado a mensagem do WhatsApp, e aí o dono só sabe do pedido por aqui.
+const LockedOrder = ({ order, className = "" }) => {
+  const link = whatsappLink(order.costumer_phone);
+  return (
+    <div className={`flex flex-col gap-2 rounded-xl border border-translucid p-3 text-sm ${className}`}>
+      <p className="flex items-center gap-2 font-semibold">
+        <FaLock className="shrink-0 text-xs opacity-70" /> Itens e endereço bloqueados
+      </p>
+      <p className="color-gray">
+        Este pedido passou dos {FREE_ORDER_LIMIT} do mês no Free. Os detalhes estão na mensagem que o cliente envia no seu
+        WhatsApp. Assine o Plus para ver aqui.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => goToPlan("plus")} className="cta-button text-sm">
+          Desbloquear com o Plus
+        </button>
+        {link && (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 rounded-xl border border-translucid bg-[var(--translucid)] px-3 py-2 font-medium transition hover:opacity-80"
+          >
+            <FaWhatsapp /> {order.costumer_phone}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+};
 
 // "14:32" se for hoje, senão "12/10 14:32"
 const formatOrderTime = (value) => {
@@ -168,6 +210,7 @@ const Orders = ({
   const [printUpsell, setPrintUpsell] = useState(false);
   // plano do estabelecimento: o caixa não tem profile, mas só entra com o Business do dono ativo
   const planRole = staff ? "business" : profile?.role;
+  const lockRole = planRole ?? "free"; // perfil ainda carregando: pedido acima do limite não aparece nem por um instante
   const canCustomize = ["business", "enterprise", "admin", "designer"].includes(planRole);
   // etapas da equipe: Business + tela ligada na aba Equipe
   const teamPlan = STAFF_PLAN_ROLES.includes(planRole);
@@ -797,6 +840,8 @@ const Orders = ({
         {/* só o dono: atalhos da equipe e configurações do cardápio */}
         {!staff && (
           <>
+        <FreeOrderLimitNotice menuId={menu.id} reloadKey={reloadTrigger} />
+
         {/* atalhos de operação da equipe (Business, telas ligadas na aba Equipe) */}
         {(kitchenOn || deliveryOn) && (
           <div className="mb-4 flex gap-2">
@@ -1035,6 +1080,7 @@ const Orders = ({
                   const deliveryFee = computeDeliveryFee(order);
                   const discount = computeDiscount(order);
                   const items = order.items_list || [];
+                  const locked = isOrderLocked(order, lockRole);
                   const ServiceIcon = serviceIcons[order.service] || FaShoppingBag;
 
                   // etapas que fazem sentido pra este pedido: no Business, conforme as telas da equipe ligadas;
@@ -1255,6 +1301,9 @@ const Orders = ({
                       )}
 
                       {/* itens + composição do valor */}
+                      {locked ? (
+                        <LockedOrder order={order} className="mx-4 mb-3" />
+                      ) : (
                       <div className="mx-4 mb-3 rounded-xl border border-translucid p-3">
                         {items.length === 0 ? (
                           <p className="text-sm color-gray">Sem itens</p>
@@ -1306,6 +1355,7 @@ const Orders = ({
                           </div>
                         )}
                       </div>
+                      )}
 
                       {/* ações */}
                       <div className="flex flex-col-reverse gap-2 border-t border-translucid p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1324,6 +1374,8 @@ const Orders = ({
                               className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-translucid bg-[var(--translucid)] px-3 py-2 text-sm font-medium transition hover:opacity-80"
                             />
                           )}
+                          {!locked && (
+                          <>
                           <button
                             onClick={() => openOrderModal(order)}
                             className="flex-1 cursor-pointer rounded-xl border border-translucid bg-[var(--translucid)] px-3 py-2 text-sm font-medium transition hover:opacity-80 sm:flex-none"
@@ -1343,16 +1395,19 @@ const Orders = ({
                             receiptTitle="PEDIDO"
                             triggerClassName="flex cursor-pointer items-center justify-center gap-2 rounded-xl border bg-[var(--translucid)] border-translucid px-3 py-2 text-sm font-medium transition hover:opacity-80"
                           />
+                          </>
+                          )}
                           <button
                             onClick={() => deleteOrder(order.id)}
                             title="Excluir pedido"
                             aria-label="Excluir pedido"
-                            className="flex cursor-pointer items-center justify-center rounded-xl border border-translucid color-gray hover:text-brand-red hover:border-bite/30 hover:bg-bite/10 px-3 text-sm transition"
+                            className="flex min-h-9 cursor-pointer items-center justify-center rounded-xl border border-translucid color-gray hover:text-brand-red hover:border-bite/30 hover:bg-bite/10 px-3 text-sm transition"
                           >
                             <FaTrash />
                           </button>
                         </div>
 
+                        {!locked && (
                         <div className="grid grid-cols-2 gap-2 sm:flex">
                           <button
                             onClick={() => togglePaid(order.id, order.is_paid)}
@@ -1372,6 +1427,7 @@ const Orders = ({
                             <FaCheck /> Finalizar
                           </button>
                         </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -1485,6 +1541,10 @@ const Orders = ({
           onClose={() => setOrderModalOpen(false)}
           size="xl"
         >
+          {/* o link do pedido no WhatsApp também abre aqui */}
+          {isOrderLocked(selectedOrder, lockRole) ? (
+            <LockedOrder order={selectedOrder} />
+          ) : (
           <div className="max-h-[90dvh] w-full overflow-y-auto space-y-4 scrollbar-none sm:max-h-[80vh]">
             <form
               className="space-y-4"
@@ -2181,6 +2241,7 @@ const Orders = ({
               </div>
             </form>
           </div>
+          )}
         </GenericModal>
       ) : null}
       {printOrderModalOpen && (
