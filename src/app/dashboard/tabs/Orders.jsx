@@ -623,9 +623,19 @@ const Orders = ({
     // a venda nunca se perde por causa da fidelidade
     // order_id: o link do pedido no WhatsApp continua abrindo depois de finalizado (tasks/acompanhar-pedido)
     const withCustomer = order.customer_id ? { ...sale, customer_id: order.customer_id } : sale;
+    // endereço da entrega: a venda continua imprimindo com endereço depois de finalizada.
+    // Sem as colunas address/neighborhood em sales, grava sem elas
+    const addressFields =
+      order.service === "delivery" ? { address: order.address, neighborhood: order.neighborhood } : null;
     let { error: insertError } = await supabase
       .from("sales")
-      .insert([{ ...withCustomer, order_id: order.id }]);
+      .insert([{ ...withCustomer, ...addressFields, order_id: order.id }]);
+    if (addressFields && insertError && ["PGRST204", "42703"].includes(insertError.code)) {
+      console.warn("[venda] gravando sem endereço:", insertError.message);
+      ({ error: insertError } = await supabase
+        .from("sales")
+        .insert([{ ...withCustomer, order_id: order.id }]));
+    }
     if (insertError && ["PGRST204", "42703"].includes(insertError.code)) {
       console.warn("[venda] gravando sem order_id:", insertError.message);
       ({ error: insertError } = await supabase.from("sales").insert([withCustomer]));
