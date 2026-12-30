@@ -10,8 +10,8 @@ const docs = [
     audience: "estabelecimento",
     plan: null,
     position: 1,
-    keywords: "aba pedidos, pedido novo, receber pedido, status do pedido, preparando, pronto, saiu para entrega, pago, pendente, finalizar pedido, excluir pedido, excluir todos os pedidos, filtros, som de pedido, não estou recebendo pedidos",
-    sources: [ORDERS, "src/app/dashboard/tabs/components/orders/OrdersFilter.jsx", "src/lib/staff.js", "src/app/dashboard/Dashboard.jsx"],
+    keywords: "aba pedidos, pedido novo, receber pedido, status do pedido, preparando, pronto, saiu para entrega, pago, pendente, finalizar pedido, excluir pedido, excluir todos os pedidos, limite de pedidos, 30 pedidos, pedido bloqueado, filtros, som de pedido, não estou recebendo pedidos",
+    sources: [ORDERS, "src/app/dashboard/tabs/components/orders/OrdersFilter.jsx", "src/lib/staff.js", "src/app/dashboard/Dashboard.jsx", "src/consts/freeOrderLimit.js", "src/app/dashboard/components/FreeOrderLimitNotice.jsx"],
     body: `
 Todo pedido feito no seu cardápio aparece na aba [[Pedidos]]. Quando chega um novo, o painel mostra o aviso **Novo pedido recebido!**, o número da aba sobe e, se ligado, toca um som.
 
@@ -47,6 +47,19 @@ Também na barra de cada pedido: o botão de impressora para [imprimir](/docs/im
 Para limpar a lista de uma vez, o dono clica em [[Excluir todos]], no topo da aba, e confirma (o botão [[Confirmar]] só libera depois de 5 segundos). Isso apaga todos os pedidos, mesmo com filtros ativos, incluindo os pagos, os agendados e os de comandas abertas.
 
 > [!atencao] Pedidos excluídos não viram vendas e não podem ser recuperados no painel. O cliente que pediu com conta continua vendo o pedido no histórico dele, como **Encerrado**. Finalize os concluídos antes de usar [[Excluir todos]].
+
+## Limite de pedidos no Free
+
+A partir de **29/01/2027**, o plano Free inclui **30 pedidos por mês** no painel. Do Plus para cima, não há limite.
+
+- **Passou de 30?** Seus clientes continuam pedindo normalmente e enviando o pedido para o seu WhatsApp.
+- **No painel**, o pedido mostra o cliente, o telefone, o total e as etapas. Os itens, o endereço, [[Ver detalhes]], [[Pagar]] e [[Finalizar]] ficam bloqueados.
+- **Ao assinar o Plus**, os pedidos bloqueados são liberados na hora.
+- **Não entram na conta**: pedidos de [mesa](/docs/mesas), de comanda e os que você registra no [balcão](/docs/pedido-balcao).
+
+A contagem recomeça no dia 1º de cada mês. Excluir ou finalizar um pedido não diminui a contagem. Pedidos recebidos antes de 29/01/2027 não são bloqueados, mas os de janeiro entram na contagem do mês.
+
+> [!dica] O cliente não enviou a mensagem? Clique no telefone dele no pedido bloqueado para chamar no WhatsApp.
 
 ## Filtros e resumo
 
@@ -90,6 +103,8 @@ Nem todo pedido vem pelo link. Para registrar um pedido feito no balcão, por te
 5. Confirme. O pedido vai direto para **Pedidos recebidos**, sem passar pelo WhatsApp.
 
 > [!info] O modo balcão só funciona logado na conta do estabelecimento ou com um login da equipe. Combos, cupons e estoque são aplicados normalmente.
+
+Pedidos registrados no balcão pelo dono não contam para o [limite mensal do Free](/docs/pedidos).
 
 Depois disso, o pedido segue o mesmo caminho dos outros: preparo, pagamento e finalização. Veja [Receber e gerenciar pedidos](/docs/pedidos).
 `,
@@ -200,6 +215,8 @@ Em cada mesa, clique em [[Ver QR Code]] e baixe a imagem. Imprima e cole na mesa
 ## Como chegam os pedidos de mesa
 
 Pedidos de mesa aparecem em [[Pedidos]] com a mesa indicada. Use o filtro **Origem** › **Somente pedidos em mesas** para ver só eles. O pagamento costuma ser feito no fim: marque [[Pagar]] e [[Finalizar]] quando o cliente fechar a conta.
+
+Pedidos de mesa não contam para o [limite mensal do Free](/docs/pedidos).
 
 Quer uma conta separada por cliente, mesmo na mesma mesa? Veja [Comandas com QR Code](/docs/comandas).
 `,

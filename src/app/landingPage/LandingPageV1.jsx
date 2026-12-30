@@ -55,7 +55,7 @@ const faqs = [
   },
   {
     q: "Tem limite de pedidos?",
-    a: "Não. Você pode receber quantos pedidos quiser, em qualquer plano. O que muda entre os planos é a quantidade de itens e categorias do cardápio e funcionalidades extra, não o volume de vendas.",
+    a: "Nos planos pagos, não. No Free, a partir de 29/01/2027, são 30 pedidos por mês no painel. Se passar disso, os pedidos continuam chegando no seu WhatsApp, e os detalhes no painel são liberados ao assinar o Plus.",
   },
   {
     q: "Quanto tempo leva para deixar o cardápio pronto?",

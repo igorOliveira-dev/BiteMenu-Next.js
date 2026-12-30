@@ -189,9 +189,11 @@ O Bite Menu tem um plano gratuito para começar e planos pagos que liberam mais 
 
 Para começar e testar, sem compromisso: cardápio digital, até **20 itens**, **4 categorias** e **5 mesas**, controle de pedidos e de vendas.
 
+A partir de **29/01/2027**, o Free inclui **30 pedidos por mês** no painel. Os que passarem disso continuam chegando no seu WhatsApp. Veja [como funciona o limite](/docs/pedidos).
+
 ## Plus
 
-Tudo do Free, mais: **50 itens**, **10 categorias**, **15 mesas**, estilos Lista e Grade, [destaques e preço promocional](/docs/destaques-e-promocoes), [taxa por bairro e por raio](/docs/entrega-e-taxas), valor mínimo de pedido, [combos](/docs/combos) e cardápio sem marca d'água.
+Tudo do Free, mais: **pedidos sem limite**, **50 itens**, **10 categorias**, **15 mesas**, estilos Lista e Grade, [destaques e preço promocional](/docs/destaques-e-promocoes), [taxa por bairro e por raio](/docs/entrega-e-taxas), valor mínimo de pedido, [combos](/docs/combos) e cardápio sem marca d'água.
 
 ## Pro
 
@@ -208,7 +210,7 @@ Para quem quer uma presença mais profissional, com atendimento, página e card�
 ## Qual escolher
 
 - **Começando agora**: Free. Suba de plano quando bater nos limites.
-- **Delivery com bairros e promoções**: Plus.
+- **Mais de 30 pedidos por mês, delivery com bairros ou promoções**: Plus.
 - **Já imprime pedidos e quer números e fidelização**: Pro.
 - **Operação com equipe, salão e estoque**: Business.
 
@@ -256,7 +258,7 @@ Se a cobrança no cartão ou no Pix Automático não passar, use [[Regularizar p
 
 Você continua com o plano até o fim do período já pago, sem novas cobranças. Mudou de ideia antes do fim? A assinatura pode ser restaurada na mesma tela.
 
-> [!info] Ao ir para um plano menor, nada é apagado. Mesas acima do novo limite ficam desabilitadas, e o painel não deixa criar itens e categorias além do limite do plano. Recursos que o novo plano não inclui ficam bloqueados até você voltar a ter acesso.
+> [!info] Ao ir para um plano menor, nada é apagado. Mesas acima do novo limite ficam desabilitadas, e o painel não deixa criar itens e categorias além do limite do plano. No Free, os novos pedidos contam para o [limite de 30 por mês](/docs/pedidos) (a partir de 29/01/2027). Recursos que o novo plano não inclui ficam bloqueados até você voltar a ter acesso.
 `,
   },
   {

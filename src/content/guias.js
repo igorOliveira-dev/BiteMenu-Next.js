@@ -10,7 +10,7 @@ export const GUIAS = [
     slug: "criar-cardapio-digital-gratis",
     title: "Como criar um cardápio digital grátis",
     summary: "Passo a passo para montar o cardápio online do seu restaurante, lanchonete ou delivery e receber pedidos no WhatsApp.",
-    updated: "2026-12-25",
+    updated: "2026-12-30",
     body: `
 Para criar um cardápio digital grátis, você faz uma conta em um sistema como o Bite Menu, informa o nome do negócio, cadastra categorias e produtos com preço e foto e compartilha o link ou o QR Code com os clientes. Não precisa saber programar nem informar cartão de crédito.
 
@@ -36,7 +36,7 @@ Para criar um cardápio digital grátis, você faz uma conta em um sistema como 
 
 ## O que o plano grátis inclui
 
-O plano Free do Bite Menu não expira e não pede cartão. Ele tem cardápio digital, controle de pedidos e de vendas, até 20 itens, 4 categorias e 5 mesas. Não há limite de pedidos.
+O plano Free do Bite Menu não expira e não pede cartão. Ele tem cardápio digital, controle de pedidos e de vendas, até 20 itens, 4 categorias e 5 mesas. A partir de 29/01/2027, inclui também 30 pedidos por mês no painel: os que passarem disso continuam chegando no seu WhatsApp.
 
 Se o cardápio crescer, os planos pagos aumentam esses limites. Veja [quanto custa um cardápio digital](/guias/quanto-custa-cardapio-digital).
 
@@ -64,7 +64,7 @@ Sim. Você altera no painel e o próximo cliente que abrir o link já vê o pre�
     slug: "cardapio-digital-delivery-whatsapp",
     title: "Cardápio digital para delivery com pedidos no WhatsApp",
     summary: "Como funciona o pedido pelo cardápio digital, do carrinho à mensagem pronta no WhatsApp do estabelecimento.",
-    updated: "2026-12-25",
+    updated: "2026-12-30",
     body: `
 Um cardápio digital para delivery é uma página em que o cliente escolhe os produtos, informa o endereço e a forma de pagamento e envia o pedido pronto para o WhatsApp do estabelecimento. No Bite Menu, o pedido também fica registrado em um painel, então você não depende só da conversa para se organizar.
 
@@ -102,21 +102,21 @@ Muitos negócios podem usar os dois: o aplicativo para ser descoberto e o cardá
 
 ## Como começar
 
-O plano Free tem cardápio digital e pedidos sem limite de quantidade. Siga o passo a passo de [como criar um cardápio digital grátis](/guias/criar-cardapio-digital-gratis).
+O plano Free tem cardápio digital e pedidos pelo WhatsApp. A partir de 29/01/2027, o painel mostra os detalhes de até 30 pedidos por mês no Free; nos planos pagos, não há limite. Siga o passo a passo de [como criar um cardápio digital grátis](/guias/criar-cardapio-digital-gratis).
 `,
   },
   {
     slug: "quanto-custa-cardapio-digital",
     title: "Quanto custa um cardápio digital?",
     summary: "Preços dos planos do Bite Menu, o que cada um inclui e os custos que vale conferir antes de escolher um sistema.",
-    updated: "2026-12-25",
+    updated: "2026-12-30",
     body: `
 No Bite Menu, dá para ter um cardápio digital de graça, sem prazo para acabar. Os planos pagos vão de **${price("plus")}** a **${price("enterprise")} por mês** e aumentam os limites e os recursos.
 
 ## Preços do Bite Menu
 
-- **Free, R$ 0:** até 20 itens, 4 categorias e 5 mesas, com controle de pedidos e de vendas.
-- **Plus, ${price("plus")} por mês ou ${yearly("plus")} por ano:** até 50 itens e 10 categorias, taxa por bairro e por raio, destaques, promoções e combos.
+- **Free, R$ 0:** até 20 itens, 4 categorias, 5 mesas e, a partir de 29/01/2027, 30 pedidos por mês no painel, com controle de pedidos e de vendas.
+- **Plus, ${price("plus")} por mês ou ${yearly("plus")} por ano:** até 50 itens e 10 categorias, pedidos sem limite, taxa por bairro e por raio, destaques, promoções e combos.
 - **Pro, ${price("pro")} por mês ou ${yearly("pro")} por ano:** até 200 itens e 20 categorias, impressão de pedidos, relatórios de vendas, cupons, fidelidade e Pix online.
 - **Business, ${price("business")} por mês ou ${yearly("business")} por ano:** sem limite de itens, categorias e mesas, com estoque, logins da equipe, tela de cozinha, comandas e assistente de IA.
 - **Enterprise, ${price("enterprise")} por mês ou ${yearly("enterprise")} por ano:** tudo do Business, mais atendente de IA, página do estabelecimento e layout personalizado.
