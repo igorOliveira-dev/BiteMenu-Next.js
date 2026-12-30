@@ -290,7 +290,7 @@ export default function SignUp() {
                 </Link>{" "}
                 e os{" "}
                 <Link
-                  href="/politica-de-privacidade"
+                  href="/termos-de-uso"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline text-brand-red hover:opacity-80"
