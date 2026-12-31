@@ -1,6 +1,7 @@
 import { getUserFromRequest } from "@/lib/validapay";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { loadConfig, loadMetrics, runRemarketing, varsFor } from "@/lib/remarketing";
+import { TRACKS } from "@/consts/remarketing";
 import { renderRemarketingEmail, sendRemarketingEmail } from "@/lib/emails/remarketingEmails";
 
 // Painel /admin/remarketing (só role admin).
@@ -11,6 +12,7 @@ export const maxDuration = 120;
 
 const json = (body, status = 200) => Response.json(body, { status });
 const int = (v, fallback = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : fallback);
+const TRACK_IDS = TRACKS.map((t) => t.id);
 const CONTENT_FIELDS = ["subject", "preview", "title", "body", "cta_label", "cta_path"];
 
 async function requireAdmin(req) {
@@ -93,7 +95,7 @@ export async function POST(req) {
     }
 
     if (action === "track") {
-      if (!["A", "B", "C"].includes(p.id)) return json({ error: "Trilha inválida" }, 400);
+      if (!TRACK_IDS.includes(p.id)) return json({ error: "Trilha inválida" }, 400);
       const { error } = await supabaseAdmin
         .from("marketing_tracks")
         .update({ paused: !!p.paused, daily_limit: int(p.daily_limit, 30), conditions: p.conditions ?? {}, updated_at: now })
@@ -104,7 +106,7 @@ export async function POST(req) {
 
     if (action === "step-save") {
       const step = cleanStep(p.step ?? {});
-      if (!["A", "B", "C"].includes(step.track)) return json({ error: "Trilha inválida" }, 400);
+      if (!TRACK_IDS.includes(step.track)) return json({ error: "Trilha inválida" }, 400);
       if (!p.step.id) {
         const { data, error } = await supabaseAdmin.from("marketing_steps").insert({ ...step, updated_at: now }).select().single();
         if (error) throw error;

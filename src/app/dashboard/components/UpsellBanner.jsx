@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FaBolt, FaTimes } from "react-icons/fa";
 import useUser from "@/hooks/useUser";
 import { upsellAds } from "@/consts/upsellAds";
-import { plansBlockedFor } from "@/consts/Plans";
+import { plans, plansBlockedFor } from "@/consts/Plans";
 import { brToday } from "@/lib/brDate";
 
 const STORAGE_KEY = "bite_menu_upsell";
@@ -33,14 +33,28 @@ function writeState(state) {
 
 const sameDay = (ts) => ts && new Date(ts).toDateString() === new Date().toDateString();
 
+// Já foi assinante (paid_ended_at): convite pra reativar o último plano, na frente dos outros anúncios
+function reactivateAd(profile) {
+  if (!profile.paid_ended_at) return null;
+  const plan = plans.find((p) => p.id === profile.last_plan);
+  return {
+    id: "reactivate",
+    title: `Reative seu plano${plan ? ` ${plan.name}` : ""}`,
+    text: "Seu cardápio continua salvo. Pague com Pix Automático, cartão ou boleto.",
+    cta: "Reativar",
+    href: `/dashboard/pricing${plan ? `?plan=${plan.id}` : ""}`,
+  };
+}
+
+const snoozed = (id, state) => state.dismissed[id] && Date.now() - state.dismissed[id] < SNOOZE_DAYS * DAY;
+
 // Escolhe o anúncio da aba: mantém o mesmo durante o dia e roda pro menos visto no dia seguinte.
 function pickAd(tab, accountDays, state) {
-  const now = Date.now();
   const candidates = upsellAds.filter(
     (ad) =>
       ad.tabs.includes(tab) &&
       accountDays >= ad.minDays &&
-      !(state.dismissed[ad.id] && now - state.dismissed[ad.id] < SNOOZE_DAYS * DAY),
+      !snoozed(ad.id, state),
   );
   const today = candidates.find((ad) => sameDay(state.shown[ad.id]));
   if (today) return today;
@@ -67,14 +81,16 @@ export default function UpsellBanner({ selectedTab, collapsed }) {
     const accountDays = (Date.now() - new Date(user.created_at).getTime()) / DAY;
     const state = readState();
     if (Date.now() - state.closedAt < PAUSE_HOURS * 3600000) return setAd(null);
-    const next = pickAd(selectedTab, accountDays, state);
+    const reactivate = reactivateAd(profile);
+    const next =
+      reactivate && !snoozed(reactivate.id, state) ? reactivate : pickAd(selectedTab, accountDays, state);
     if (next && !sameDay(state.shown[next.id])) {
       state.shown[next.id] = Date.now();
       writeState(state);
     }
     setAd(next);
     setDx(0);
-  }, [eligible, selectedTab, user?.created_at]);
+  }, [eligible, selectedTab, user?.created_at, profile]);
 
   if (!ad) return null;
 

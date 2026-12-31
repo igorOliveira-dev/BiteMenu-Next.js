@@ -9,6 +9,7 @@ import { sendSubscriptionEmail } from "@/lib/emails/subscriptionEmails";
 // - overdue: cobrança vencida (boleto, cartão ou Pix Automático), no 1º dia depois do vencimento e 3 dias
 //   antes de a assinatura expirar (3 dias = tempo de compensação do boleto pelo código de barras). Cobre também
 //   cartão/Pix Automático, porque a ValidaPay nem sempre manda payment.failed;
+//   (na API, inadimplente aparece como DEFAULT);
 // - renewalReminder: plano anual no cartão/Pix Automático, 7 dias antes da renovação.
 // POST { mode: "dry-run" | "send" }  ·  Authorization: Bearer CRON_SECRET
 // Só assinatura atual do profile (mesma regra do e-mail "boleto" no webhook). Cada lembrete sai num dia
@@ -52,7 +53,7 @@ async function remindersToday() {
   // ponytail: busca o detalhe de cada assinatura em série; paralelizar se passar de umas centenas e estourar o maxDuration
   for (const s of subs) {
     const to = emailOf.get(s.subscriptionId);
-    if (!to || !["ACTIVE", "PAST_DUE"].includes(s.status)) continue;
+    if (!to || !["ACTIVE", "PAST_DUE", "DEFAULT"].includes(s.status)) continue;
     const sub = await validapay(`/v1/subscriptions/${s.subscriptionId}`);
     const plan = planFromPriceId(activePriceId(sub.items) ?? sub.priceId);
 

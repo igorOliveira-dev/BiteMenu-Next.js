@@ -2,18 +2,22 @@ import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { brToday } from "@/lib/brDate";
 import { SITE } from "@/lib/emails/subscriptionEmails";
+import { plans } from "@/consts/Plans";
 import { sendRemarketingEmail } from "@/lib/emails/remarketingEmails";
 
 // Remarketing por e-mail: decide quem recebe qual e-mail hoje.
 // Config (pausa, limites, condições, conteúdo) fica nas tabelas marketing_* e é editada no /admin/remarketing.
-// - Cada pessoa entra só na primeira trilha em que se encaixa: A (ativação) → B (reativação) → C (reapresentação).
-// - A e B: sequência por delay_days. Quem está atrasado recebe só o passo mais recente já vencido.
+// - Cada pessoa entra só na primeira trilha em que se encaixa:
+//   R (ex-assinantes) → A (ativação) → B (reativação) → C (reapresentação).
+// - R: dias desde que saiu do plano pago (profiles.paid_ended_at, gravado por trigger: tasks/sql/ex-assinantes.sql).
+//   Vale mesmo pra quem ainda usa o painel no Free. Sem grupo de controle: o público é pequeno.
+// - R, A e B: sequência por delay_days. Quem está atrasado recebe só o passo mais recente já vencido.
 // - C: mensagens rotativas na ordem (position), uma a cada interval_days, para depois de max_unopened sem abertura.
 // - Grupo de controle: entra no histórico (is_control) mas nunca recebe e-mail.
 
 const DAY = 864e5;
 const PAID = ["plus", "pro", "business", "enterprise"];
-const TRACK_ORDER = ["A", "B", "C"];
+const TRACK_ORDER = ["R", "A", "B", "C"];
 
 const brDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
@@ -44,6 +48,7 @@ const isControl = (profileId, percent) =>
 
 export function varsFor(profile, menu, items, now = Date.now()) {
   const lastActivity = menu?.last_access_at ?? profile.created_at;
+  const lastPlan = plans.find((p) => p.id === profile.last_plan);
   return {
     nome: profile.display_name?.trim().split(/\s+/)[0] ?? "",
     restaurante: menu?.title?.trim() || "seu restaurante",
@@ -55,12 +60,14 @@ export function varsFor(profile, menu, items, now = Date.now()) {
       year: "numeric",
       timeZone: "America/Sao_Paulo",
     }),
+    plano: lastPlan ? `plano ${lastPlan.name}` : "plano pago",
+    plano_id: lastPlan?.id ?? "",
   };
 }
 
 async function loadAudience() {
   const [profiles, menus, categories, items, orders, sales, history] = await Promise.all([
-    all("profiles", "id, email, display_name, role, created_at, marketing_opt_out_at, deletion_requested_at"),
+    all("profiles", "id, email, display_name, role, created_at, marketing_opt_out_at, deletion_requested_at, paid_ended_at, last_plan"),
     all("menus", "id, owner_id, slug, title, last_access_at"),
     all("categories", "id, menu_id"),
     all("menu_items", "id, category_id"),
@@ -94,7 +101,7 @@ async function loadAudience() {
   return { profiles, menuOf, itemCount, lastOrder, historyOf, history };
 }
 
-function candidates({ settings, tracks, steps }, aud, now = Date.now()) {
+function candidates({ settings, tracks, steps }, aud, ignorePause, now = Date.now()) {
   const today = brToday();
   const days = (iso) => (iso ? (now - new Date(iso)) / DAY : null);
   const activeSteps = (track) =>
@@ -106,7 +113,7 @@ function candidates({ settings, tracks, steps }, aud, now = Date.now()) {
         (!s.valid_until || s.valid_until >= today),
     );
 
-  // A e B: o passo mais recente já vencido, se ainda não foi enviado nesse ciclo
+  // R, A e B: o passo mais recente já vencido, se ainda não foi enviado nesse ciclo
   const pickSequential = (track, cycle, age, hist) => {
     const list = activeSteps(track)
       .filter((s) => s.delay_days != null)
@@ -145,6 +152,8 @@ function candidates({ settings, tracks, steps }, aud, now = Date.now()) {
     const accessDays = days(menu?.last_access_at);
     const roleOk = (track) => (tracks[track]?.conditions?.roles ?? ["free"]).includes(p.role);
 
+    const endedDays = days(p.paid_ended_at);
+    const r = tracks.R?.conditions ?? {};
     const a = tracks.A?.conditions ?? {};
     const b = tracks.B?.conditions ?? {};
     const c = tracks.C?.conditions ?? {};
@@ -153,6 +162,17 @@ function candidates({ settings, tracks, steps }, aud, now = Date.now()) {
     let step = null;
 
     if (
+      tracks.R &&
+      (ignorePause || !tracks.R.paused) && // pausada: ex-assinante continua nas outras trilhas
+      roleOk("R") &&
+      endedDays != null &&
+      endedDays <= (r.ended_max_days ?? 90)
+    ) {
+      // novo ciclo se a pessoa reassinar e sair de novo
+      track = "R";
+      cycle = `R:${brDay(p.paid_ended_at)}`;
+      step = pickSequential("R", cycle, endedDays, hist);
+    } else if (
       tracks.A &&
       roleOk("A") &&
       ((!menu && a.include_no_menu) || (menu && items === 0 && a.include_empty_menu)) &&
@@ -195,16 +215,18 @@ function candidates({ settings, tracks, steps }, aud, now = Date.now()) {
       step,
       cycle,
       // admin nunca cai no controle: senão o teste com "só admin" pode não enviar nada
-      isControl: p.role !== "admin" && isControl(p.id, settings.control_percent),
+      isControl: track !== "R" && p.role !== "admin" && isControl(p.id, settings.control_percent),
       hadOrder: !!lastOrder,
       signupDays,
       accessDays,
+      endedDays,
       vars: varsFor(p, menu, items, now),
     });
   }
 
   // prioridade dentro de cada trilha
   const rank = {
+    R: (x, y) => x.endedDays - y.endedDays,
     A: (x, y) => x.signupDays - y.signupDays,
     B: (x, y) => y.hadOrder - x.hadOrder || (y.items >= 5) - (x.items >= 5) || x.accessDays - y.accessDays,
     C: (x, y) => (x.accessDays ?? x.signupDays) - (y.accessDays ?? y.signupDays),
@@ -217,7 +239,7 @@ function buildQueue(cfg, aud, { ignorePause = false } = {}) {
   const today = brToday();
   const sentToday = aud.history.filter((h) => !h.is_control && brDay(h.sent_at) === today);
   let remaining = Math.max(0, cfg.settings.daily_limit - sentToday.length);
-  const byTrack = candidates(cfg, aud);
+  const byTrack = candidates(cfg, aud, ignorePause);
   const queue = [];
   const summary = {};
 

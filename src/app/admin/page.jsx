@@ -297,6 +297,12 @@ const Admin = () => {
           </p>
 
           <p className="text-center mb-2 text-sm">
+            <a href="/admin/ex-assinantes" className="underline text-brand-red">
+              Ex-assinantes (WhatsApp)
+            </a>
+          </p>
+
+          <p className="text-center mb-2 text-sm">
             <a href="/admin/clientes" className="underline text-brand-red">
               Clientes (não donos)
             </a>

@@ -1,10 +1,17 @@
 // Trilhas do remarketing por e-mail. Usado no painel (/admin/remarketing) e no servidor (src/lib/remarketing.js).
-// Prioridade: cada pessoa entra só na primeira trilha em que se encaixa (A → B → C).
+// Prioridade: cada pessoa entra só na primeira trilha em que se encaixa (R → A → B → C).
 
 // admin: pra testar a trilha de verdade (marcar só admin = só admins recebem)
 export const ROLE_OPTIONS = ["free", "plus", "pro", "business", "admin"];
 
 export const TRACKS = [
+  {
+    id: "R",
+    name: "Ex-assinantes",
+    description: "Já pagou um plano e hoje está no Free. Antes de ligar, crie na ValidaPay o cupom citado nos e-mails.",
+    delayLabel: "dias desde que saiu do plano",
+    fields: [{ key: "ended_max_days", label: "Saiu do plano há até (dias)", type: "number" }],
+  },
   {
     id: "A",
     name: "Ativação",
@@ -49,4 +56,6 @@ export const VARIABLES = [
   { key: "itens", help: "quantidade de itens" },
   { key: "dias_sem_acessar", help: "dias desde o último acesso" },
   { key: "mes_cadastro", help: "ex.: março de 2026" },
+  { key: "plano", help: "último plano, ex.: plano Pro (ou “plano pago”)" },
+  { key: "plano_id", help: "para o link: /dashboard/pricing?plan={{plano_id}}" },
 ];

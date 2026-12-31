@@ -517,7 +517,7 @@ function Queue({ notify }) {
           <FaSync className={loading ? "animate-spin" : ""} /> Recalcular
         </button>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {TRACKS.map((t) => {
           const s = data.summary[t.id];
           return <Tile key={t.id} label={`${t.id} · ${t.name}`} value={s.queued} sub={`+${s.deferred} depois · ${s.control} controle`} />;
