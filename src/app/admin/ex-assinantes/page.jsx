@@ -6,6 +6,7 @@ import { plans } from "@/consts/Plans";
 import { brDate } from "@/lib/brDate";
 import Loading from "@/components/Loading";
 import Return from "@/components/Return";
+import { useAlert } from "@/providers/AlertProvider";
 
 const gray = { color: "var(--gray)" };
 const REASONS = { unpaid: "não pagou", canceled: "cancelou", legacy: "era da Stripe" };
@@ -30,27 +31,48 @@ Se teve algum problema ou faltou alguma coisa no sistema, me conta que eu te aju
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
+async function api(options = {}) {
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch("/api/admin/ex-assinantes", {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || "Erro");
+  return body;
+}
+
 export default function AdminExAssinantesPage() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("todo"); // "todo" | "sent"
+  const [savingId, setSavingId] = useState(null);
+  const alert = useAlert();
 
   useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ data }) =>
-        fetch("/api/admin/ex-assinantes", { headers: { Authorization: `Bearer ${data.session?.access_token}` } }),
-      )
-      .then(async (res) => (res.ok ? setRows(await res.json()) : setError((await res.json()).error || "Erro")))
+    api()
+      .then(setRows)
       .catch((e) => setError(e.message));
   }, []);
+
+  const mark = async (id, contacted) => {
+    setSavingId(id);
+    try {
+      const { contacted_at } = await api({ method: "POST", body: JSON.stringify({ id, contacted }) });
+      setRows((list) => list.map((r) => (r.id === id ? { ...r, contacted_at } : r)));
+    } catch (e) {
+      alert(e.message);
+    }
+    setSavingId(null);
+  };
 
   if (error) {
     return (
       <div className="p-4 text-center">
         <p className="text-red-500">{error}</p>
         <p className="text-sm mt-1" style={gray}>
-          Colunas não criadas? Rode tasks/sql/ex-assinantes.sql no Supabase.
+          Colunas não criadas? Rode tasks/sql/ex-assinantes.sql e ex-assinantes-whatsapp.sql no Supabase.
         </p>
       </div>
     );
@@ -58,7 +80,13 @@ export default function AdminExAssinantesPage() {
   if (!rows) return <Loading />;
 
   const s = search.trim().toLowerCase();
-  const visible = rows.filter((r) => !s || [r.display_name, r.email, r.phone].some((v) => v?.toLowerCase().includes(s)));
+  const sentCount = rows.filter((r) => r.contacted_at).length;
+  const tabs = [
+    ["todo", `A enviar (${rows.length - sentCount})`],
+    ["sent", `Mensagem enviada (${sentCount})`],
+  ];
+  const inTab = rows.filter((r) => !!r.contacted_at === (tab === "sent"));
+  const visible = inTab.filter((r) => !s || [r.display_name, r.email, r.phone].some((v) => v?.toLowerCase().includes(s)));
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
@@ -70,6 +98,21 @@ export default function AdminExAssinantesPage() {
             {rows.length} já pagaram um plano e hoje estão no Free
           </p>
         </div>
+      </div>
+
+      <div className="flex gap-2">
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-sm border border-[var(--translucid)] ${
+              tab === id ? "bg-brand-select text-white font-semibold" : "bg-translucid hover:opacity-80"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <input
@@ -100,11 +143,28 @@ export default function AdminExAssinantesPage() {
               <p className="text-xs" style={gray}>
                 saiu em {brDate(r.paid_ended_at)} · último acesso: {brDate(r.last_access_at) || "—"}
               </p>
-              {r.phone && (
-                <a href={whatsappLink(r)} target="_blank" rel="noopener noreferrer" className="underline text-brand-red text-xs">
-                  Chamar no WhatsApp
-                </a>
+              {r.contacted_at && (
+                <p className="text-xs" style={gray}>
+                  mensagem enviada em {brDate(r.contacted_at)}
+                </p>
               )}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+                {r.phone ? (
+                  <a href={whatsappLink(r)} target="_blank" rel="noopener noreferrer" className="underline text-brand-red">
+                    Chamar no WhatsApp
+                  </a>
+                ) : (
+                  <span style={gray}>Sem telefone</span>
+                )}
+                <button
+                  type="button"
+                  disabled={savingId === r.id}
+                  onClick={() => mark(r.id, !r.contacted_at)}
+                  className="cursor-pointer px-3 py-1.5 rounded-full border border-[var(--translucid)] hover:opacity-80 disabled:opacity-50"
+                >
+                  {savingId === r.id ? "Salvando..." : r.contacted_at ? "Desmarcar" : "Marcar como enviada"}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
