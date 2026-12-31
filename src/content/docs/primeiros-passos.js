@@ -75,7 +75,7 @@ O passo 5 mostra um resumo. Use [[Editar]] em qualquer linha para voltar e corri
 
 ## E agora?
 
-Seu cardápio já existe. Se você não enviou o cardápio antigo, ele ainda está vazio. Os próximos passos são:
+Seu cardápio já existe. Se você não enviou o cardápio antigo, ele ainda está vazio. No painel, o quadro **Configure seu cardápio** mostra o que falta. Os próximos passos são:
 
 - [Conhecer o painel](/docs/conhecendo-o-painel) e onde fica cada coisa.
 - [Criar as categorias](/docs/criar-categoria) e [cadastrar os itens](/docs/criar-item).
@@ -92,7 +92,7 @@ Seu cardápio já existe. Se você não enviou o cardápio antigo, ele ainda est
     plan: null,
     position: 2,
     keywords: "dashboard, painel de controle, menu lateral, abas, navegação, onde fica, tela inicial",
-    sources: ["src/app/dashboard/Dashboard.jsx", "src/app/dashboard/tabs/Menu.jsx"],
+    sources: ["src/app/dashboard/Dashboard.jsx", "src/app/dashboard/tabs/Menu.jsx", "src/app/dashboard/components/SetupGuide.jsx"],
     body: `
 O painel (dashboard) é onde você administra tudo. Ele abre em [bitemenu.com.br/dashboard](/dashboard) sempre que você entra na sua conta.
 
@@ -121,6 +121,12 @@ O centro da tela mostra o seu cardápio do jeito que o cliente vê, com as suas 
 - Vê se a loja está aberta (selo **Loja aberta**) e se ela [aparece no Descobrir](/docs/descobrir-estabelecimento).
 - Usa as **Ferramentas**: [[Ordenar itens]], [[Combos]], [[Cupons]], [[Fidelidade]] e [[Estoque]]. As que têm cadeado pedem um plano maior.
 - Cria [categorias](/docs/criar-categoria) e [itens](/docs/criar-item).
+
+## Guia inicial
+
+Nos primeiros 30 dias da conta, o quadro **Configure seu cardápio** aparece no topo da aba [[Cardápio]] com o que falta fazer: categorias, itens, logo, banner, horário, formas de pagamento, endereço e compartilhamento. Clique em um passo para ir direto ao lugar certo.
+
+Cada passo é marcado sozinho depois que você faz e salva. O quadro some quando tudo está pronto. Se não quiser usar, clique em [[Dispensar guia]]: ele não volta a aparecer na sua conta.
 
 ## Painel da direita
 

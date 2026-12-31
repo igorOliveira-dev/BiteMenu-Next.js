@@ -36,6 +36,7 @@ import UpsellBanner from "./components/UpsellBanner";
 import AddressUpdateModal from "./components/AddressUpdateModal";
 import PixOnlineModal from "./components/PixOnlineModal";
 import TestimonialConsentModal from "./components/TestimonialConsentModal";
+import { markMenuShared } from "./components/SetupGuide";
 import QrCodeModal from "./tabs/components/menu/QrCodeModal";
 import useSlidingIndicator from "@/hooks/useSlidingIndicator";
 import useModalBackHandler from "@/hooks/useModalBackHandler";
@@ -750,6 +751,7 @@ const Dashboard = ({
             onClick={() => {
               if (!shareUrl) return;
               setIsOpen(false);
+              markMenuShared(profile);
               setShowQrCode(true);
             }}
             className={drawerItemClass(false)}

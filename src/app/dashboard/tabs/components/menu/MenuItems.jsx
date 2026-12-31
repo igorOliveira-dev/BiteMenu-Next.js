@@ -722,6 +722,7 @@ export default function MenuItems({
   detailsColor,
   changedFields,
   onOpenStock,
+  onCategoriesChange,
 }) {
   const { menu, loading: menuLoading } = useMenu();
   const ownerRole = useOwnerRole(menu?.owner_id);
@@ -966,6 +967,11 @@ export default function MenuItems({
       mounted = false;
     };
   }, [menuLoading, menu?.id, reloadKey]);
+
+  // guia inicial (SetupGuide): marca categorias e itens criados na hora
+  useEffect(() => {
+    onCategoriesChange?.(categories);
+  }, [categories, onCategoriesChange]);
 
   // o assistente de IA criou produtos / mudou estoque: recarrega a lista
   useEffect(() => {

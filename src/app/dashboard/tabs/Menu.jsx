@@ -33,6 +33,7 @@ import SurveyBanner from "@/components/CustomBanner";
 import { LegacyPlanEndingBanner } from "@/components/LegacyPlanNotice";
 import BillingAlert from "../components/BillingAlert";
 import MenuImportNotice from "../components/MenuImportNotice";
+import SetupGuide, { markMenuShared } from "../components/SetupGuide";
 import FreeOrderLimitNotice from "../components/FreeOrderLimitNotice";
 import { getContrastTextColor as contrastText } from "@/utils/color";
 import { formatAddress } from "@/components/AddressFields";
@@ -186,6 +187,34 @@ const Menu = (props) => {
     if (!s) return "";
     return `${window.location.origin}/menu/${s}`;
   }, [menu?.slug, slug]);
+
+  const openShare = () => {
+    if (!shareUrl) return;
+    markMenuShared(profile);
+    setShowQrCode(true);
+  };
+
+  const openBannerModal = () => {
+    setTempBannerFile(bannerFile ?? null);
+    setBannerFiles(NO_BANNER_FILES);
+    setBannerCropAreas(NO_BANNER_FILES);
+    setBannerModalOpen(true);
+  };
+
+  const openLogoModal = () => {
+    setTempLogoFile(logoFile ?? null);
+    setLogoModalOpen(true);
+  };
+
+  // guia inicial: categorias vêm do MenuItems (null = ainda carregando)
+  const [categories, setCategories] = useState(null);
+  const itemsRef = useRef(null);
+  const openConfigSection = (section) => {
+    try {
+      sessionStorage.setItem("configMenuSection", section);
+    } catch {}
+    setSelectedTab("configMenu");
+  };
 
   // função de fechar modais
   const closeAllModals = () => {
@@ -470,6 +499,17 @@ const Menu = (props) => {
           {/* ESPAÇO PARA BANNER!!! */}
           <BillingAlert onRegularize={() => setSelectedTab("planDetails")} className="my-2" />
           <FreeOrderLimitNotice menuId={menu?.id} />
+          <SetupGuide
+            menu={menu}
+            state={externalState}
+            changedFields={changedFields}
+            categories={categories}
+            onLogo={openLogoModal}
+            onBanner={openBannerModal}
+            onItems={() => itemsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            onShare={openShare}
+            onConfig={openConfigSection}
+          />
           <MenuImportNotice userId={profile?.id} />
           <LegacyPlanEndingBanner />
           <SurveyBanner />
@@ -490,12 +530,7 @@ const Menu = (props) => {
                 </div>
               )}
               <button
-                onClick={() => {
-                  setTempBannerFile(bannerFile ?? null);
-                  setBannerFiles(NO_BANNER_FILES);
-                  setBannerCropAreas(NO_BANNER_FILES);
-                  setBannerModalOpen(true);
-                }}
+                onClick={openBannerModal}
                 className="cursor-pointer absolute inset-0 flex items-end justify-end opacity-75 hover:opacity-100 transition"
               >
                 <div className="m-3 p-2.5 rounded-full bg-black/55 backdrop-blur-sm transition">
@@ -536,10 +571,7 @@ const Menu = (props) => {
                   </div>
                 )}
                 <button
-                  onClick={() => {
-                    setTempLogoFile(logoFile ?? null);
-                    setLogoModalOpen(true);
-                  }}
+                  onClick={openLogoModal}
                   className="cursor-pointer absolute inset-0 flex items-end justify-end opacity-75 hover:opacity-100 transition"
                 >
                   <div className="m-1 p-1.5 rounded-full bg-black/55 backdrop-blur-sm transition">
@@ -589,12 +621,15 @@ const Menu = (props) => {
               {description}
             </p>
 
-            <MenuItems
-              backgroundColor={backgroundColor}
-              detailsColor={detailsColor}
-              changedFields={changedFields}
-              onOpenStock={() => setSelectedTab("stock")}
-            />
+            <div ref={itemsRef}>
+              <MenuItems
+                backgroundColor={backgroundColor}
+                detailsColor={detailsColor}
+                changedFields={changedFields}
+                onOpenStock={() => setSelectedTab("stock")}
+                onCategoriesChange={setCategories}
+              />
+            </div>
           </div>
         </div>
 
@@ -615,7 +650,7 @@ const Menu = (props) => {
           {collapsed ? (
             <>
               <button
-                onClick={() => shareUrl && setShowQrCode(true)}
+                onClick={openShare}
                 title="Opções de compartilhamento"
                 aria-label="Opções de compartilhamento"
                 className="cursor-pointer flex shrink-0 items-center justify-center h-10 bg-azul text-white rounded-full hover:opacity-90 transition"
@@ -673,7 +708,7 @@ const Menu = (props) => {
                 </p>
                 <p className="mt-1 text-xs color-gray">Gere o QR Code ou copie o link para enviar aos seus clientes.</p>
                 <button
-                  onClick={() => shareUrl && setShowQrCode(true)}
+                  onClick={openShare}
                   className="cursor-pointer w-full mt-3 p-2 bg-azul text-white font-semibold rounded-full hover:opacity-90 transition flex items-center justify-center gap-2"
                 >
                   <FaQrcode /> Opções de compartilhamento
