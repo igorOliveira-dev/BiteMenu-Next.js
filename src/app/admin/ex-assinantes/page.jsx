@@ -18,7 +18,15 @@ function whatsappLink(r) {
   const number = digits.length <= 11 ? `55${digits}` : digits;
   const name = r.display_name?.trim().split(/\s+/)[0];
   const plan = planName(r.last_plan);
-  const text = `Olá${name ? `, ${name}` : ""}! Aqui é o Igor, do Bite Menu. Vi que seu plano${plan ? ` ${plan}` : ""} não está mais ativo. Aconteceu algum problema com o pagamento ou faltou alguma coisa no sistema? Se quiser voltar, seu cardápio continua salvo e eu te ajudo por aqui.`;
+  const link = `https://www.bitemenu.com.br/dashboard/pricing${plan ? `?plan=${r.last_plan}` : ""}`;
+  const text = `Olá${name ? `, ${name}` : ""}! Aqui é o Igor, do Bite Menu. Feliz 2027! 🎉
+
+Que tal começar o ano novo com seu plano${plan ? ` ${plan}` : ""} de volta? Seu cardápio continua salvo, e com o cupom *VOLTE15* você ganha *15% de desconto* no primeiro pagamento.
+
+É só reativar por aqui e usar o cupom na tela de pagamento:
+${link}
+
+Se teve algum problema ou faltou alguma coisa no sistema, me conta que eu te ajudo.`;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
