@@ -11,6 +11,15 @@ import { useAlert } from "@/providers/AlertProvider";
 const gray = { color: "var(--gray)" };
 const REASONS = { unpaid: "não pagou", canceled: "cancelou", legacy: "era da Stripe" };
 
+// Vantagem de cada plano citada na mensagem (conferir com src/consts/Plans.jsx ao mudar os planos)
+const BENEFITS = {
+  plus: "No Plus você recebe *pedidos sem limite* (no Free são 30 por mês no painel) e ainda pode cobrar a taxa de entrega por bairro ou por raio.",
+  pro: "No Pro você recebe *pedidos sem limite*, imprime os pedidos, acompanha o relatório de vendas e cria cupons e programa de fidelidade para o cliente voltar a comprar.",
+  business: "No Business você tem *itens e pedidos sem limite*, controle de estoque, tela de cozinha, comandas com QR Code e logins para a equipe.",
+  enterprise: "No Enterprise você tem *Atendente IA no cardápio*, landing page criada com IA e layout personalizado, além de tudo do Business.",
+};
+const DEFAULT_BENEFIT = "Nos planos pagos você recebe *pedidos sem limite* (no Free são 30 por mês no painel) e ainda pode cobrar a taxa de entrega por bairro ou por raio.";
+
 const planName = (id) => plans.find((p) => p.id === id)?.name;
 
 // Telefone sem DDI (10 ou 11 dígitos) é do Brasil
@@ -22,7 +31,9 @@ function whatsappLink(r) {
   const link = `https://www.bitemenu.com.br/dashboard/pricing${plan ? `?plan=${r.last_plan}` : ""}`;
   const text = `Olá${name ? `, ${name}` : ""}! Aqui é o Igor, do Bite Menu. Feliz 2027! 🎉
 
-Que tal começar o ano novo com seu plano${plan ? ` ${plan}` : ""} de volta? Seu cardápio continua salvo, e com o cupom *VOLTE15* você ganha *15% de desconto* no primeiro pagamento.
+Que tal começar o ano novo com seu plano${plan ? ` ${plan}` : ""} de volta? ${BENEFITS[r.last_plan] ?? DEFAULT_BENEFIT}
+
+Seu cardápio continua salvo, e com o cupom *VOLTE15* você ganha *15% de desconto* no primeiro pagamento.
 
 É só reativar por aqui e usar o cupom na tela de pagamento:
 ${link}
